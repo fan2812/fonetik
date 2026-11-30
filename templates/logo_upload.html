@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Update DB Logo{% endblock %}
+{% block title %}Update DB Logo - Penelusuran Merek{% endblock %}
 {% block brand_title %}Admin Panel - Update DB Logo{% endblock %}
 
 {% block navbar_buttons %}
@@ -21,109 +21,356 @@
 
 {% block extra_style %}
 <style>
-    body { padding-top: 110px; }
-    .card-panel { background:white; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.07);
-                padding:28px; margin-bottom:28px; }
-    .card-panel h5 { color:#313E5E; font-weight:700; margin-bottom:20px; }
-    .form-label { font-weight:700; color:#313E5E; font-size:0.9rem; }
-    .form-control { border-radius:8px; border:1px solid #ced4da; padding:10px 14px; }
-    .form-control:focus { border-color:#313E5E; box-shadow:0 0 0 3px rgba(49,62,94,0.1); outline:none; }
-    
-    .logo-dropzone { border:2px dashed #ced4da; border-radius:8px; padding:16px;
-                    cursor:pointer; transition:border-color 0.2s, background 0.2s; min-height:96px;
-                    display:flex; align-items:center; justify-content:center; }
-    .logo-dropzone.dragover { border-color:#313E5E; background:rgba(49,62,94,0.05); }
+    .card-panel-modern {
+        background: #ffffff;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-subtle);
+        padding: 26px 28px;
+        margin-bottom: 24px;
+        position: relative;
+        overflow: hidden;
+    }
 
-    .btn-upload-logo { background-color:#313E5E; color:white; font-weight:700;
-                    padding:10px 28px; border-radius:8px; border:none; transition:background 0.2s; }
-    .btn-upload-logo:hover { background-color:#232c45; color:white; }
+    .card-panel-modern::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--djki-gradient);
+    }
 
-    .logo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:16px; }
-    .logo-card { background:white; border-radius:10px; border:1px solid #eee;
-                padding:12px; text-align:center; position:relative; }
-    .logo-card img { width:100%; height:80px; object-fit:contain; border-radius:6px; margin-bottom:8px; }
-    .logo-name { font-size:0.8rem; font-weight:700; color:#313E5E;
-                white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .logo-card img { width:100%; height:80px; object-fit:contain; border-radius:6px; margin-bottom:8px; cursor:zoom-in; }
+    .panel-title {
+        color: #243864;
+        font-weight: 800;
+        font-size: 1.1rem;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .form-label-modern {
+        font-weight: 700;
+        color: #243864;
+        font-size: 0.88rem;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    /* Redesigned 2-Column Balanced Form */
+    .logo-dropzone-modern {
+        border: 2px dashed #cbd5e1;
+        border-radius: 10px;
+        padding: 24px 18px;
+        cursor: pointer;
+        transition: border-color 0.18s ease, background-color 0.18s ease;
+        min-height: 140px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8fafc;
+        position: relative;
+        text-align: center;
+    }
+
+    .logo-dropzone-modern:hover {
+        border-color: #243864;
+        background: #f1f5f9;
+    }
+
+    .logo-dropzone-modern.dragover {
+        border-color: #243864;
+        background: #f4f6fb;
+    }
+
+    .btn-upload-logo-modern {
+        background-color: #243864;
+        color: #ffffff !important;
+        font-weight: 600;
+        padding: 12px 24px;
+        border-radius: 8px;
+        border: 1px solid #1a294b;
+        transition: background-color 0.18s ease;
+        height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        width: 100%;
+    }
+
+    .btn-upload-logo-modern:hover:not(:disabled) {
+        background-color: #1a294b;
+        border-color: #121d36;
+    }
+
+    .btn-upload-logo-modern:disabled {
+        background-color: #94a3b8;
+        border-color: #cbd5e1;
+        cursor: not-allowed;
+    }
+
+    /* Logo Grid */
+    .logo-grid-modern {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 14px;
+    }
+
+    .logo-card-modern {
+        background: #ffffff;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-subtle);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: border-color 0.18s ease;
+    }
+
+    .logo-card-modern:hover {
+        border-color: #94a3b8;
+    }
+
+    .logo-card-img-wrap {
+        background: repeating-conic-gradient(#f8fafc 0% 25%, #ffffff 0% 50%) 50% / 12px 12px;
+        height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px;
+        border-bottom: 1px solid var(--border-subtle);
+        cursor: zoom-in;
+    }
+
+    .logo-card-img-wrap img {
+        max-width: 100%;
+        max-height: 84px;
+        object-fit: contain;
+    }
+
+    .logo-card-title {
+        padding: 8px 10px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #1e293b;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        background: #ffffff;
+    }
+
+    /* Zoom Modal */
+    #zoomModal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        background: rgba(15, 23, 42, 0.75);
+        align-items: center;
+        justify-content: center;
+        cursor: zoom-out;
+        padding: 20px;
+    }
+
+    #zoomModal img {
+        max-width: 85vw;
+        max-height: 85vh;
+        border-radius: 10px;
+        background: #ffffff;
+        padding: 10px;
+        border: 1px solid #cbd5e1;
+    }
+
+    .btn-load-more {
+        background-color: #ffffff;
+        color: #243864;
+        border: 1.5px solid #cbd5e1;
+        font-weight: 600;
+        font-size: 0.9rem;
+        padding: 10px 24px;
+        border-radius: 8px;
+        transition: all 0.18s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+    }
+    .btn-load-more:hover {
+        background-color: #f1f5f9;
+        border-color: #243864;
+        color: #1a294b;
+    }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container pb-5">
 
-    <div class="card-panel">
-        <h5><i class="bi bi-plus-circle me-2"></i>Tambah Logo ke Database</h5>
-        <p class="text-muted small mb-3">
-            Upload logo baru ke database. Pastikan nama merek sesuai dengan logo yang diunggah.
+    <!-- UPLOAD PANEL (TAMPILAN 2-KOLOM PROPORSIONAL & RAPI) -->
+    <div class="card-panel-modern">
+        <div class="panel-title">
+            <i class="bi bi-cloud-plus-fill" style="color:#243864;"></i>
+            <span>Tambah Logo ke Basis Data</span>
+        </div>
+        <p class="text-muted small mb-4">
+            Daftarkan logo merek baru ke dalam basis data untuk pengindeksan fitur visual kemiripan.
         </p>
+
         <form id="uploadLogoForm" enctype="multipart/form-data">
             {% csrf_token %}
-            <div class="row g-3 align-items-end">
-                <div class="col-md-4">
-                    <label class="form-label">Nama Merek</label>
-                    <input type="text" name="nama_merek" id="namaMerekInput"
-                        class="form-control" placeholder="contoh: AQUA" required>
+            <div class="row g-4 align-items-stretch">
+                <!-- Kolom Kiri: Nama Merek & Tombol -->
+                <div class="col-lg-5 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="mb-3">
+                            <label class="form-label-modern" for="namaMerekInput">Nama Merek</label>
+                            <input type="text" name="nama_merek" id="namaMerekInput"
+                                class="form-control" placeholder="Contoh: AQUA, INDOMIE, TOYOTA..."
+                                style="height:48px; border-radius:8px; border:1.5px solid #cbd5e1; font-weight:600;" required>
+                            <div class="form-text small text-muted mt-1">
+                                Pastikan penulisan nama merek sesuai dengan identitas logo.
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded mb-3 bg-light" style="border: 1px solid #e2e8f0;">
+                            <div class="small fw-bold text-secondary mb-1">
+                                <i class="bi bi-info-circle me-1"></i> Ketentuan Berkas Logo:
+                            </div>
+                            <div class="small text-muted" style="line-height: 1.5;">
+                                Format: <strong>PNG, JPG, WEBP, GIF, TIF</strong> (Maks. 5MB). Latar belakang transparan atau putih polos direkomendasikan untuk hasil optimal.
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-upload-logo-modern mt-2">
+                        <i class="bi bi-cloud-arrow-up-fill"></i>
+                        <span>Unggah Logo ke Database</span>
+                    </button>
                 </div>
-                <div class="col-md-5">
-                    <label class="form-label">Logo</label>
-                    <div id="logoDropzone" class="logo-dropzone">
+
+                <!-- Kolom Kanan: Dropzone Luas & Pratinjau -->
+                <div class="col-lg-7">
+                    <label class="form-label-modern">Berkas atau URL Gambar Logo</label>
+                    <div id="logoDropzone" class="logo-dropzone-modern h-100">
                         <input type="file" name="logo" id="logoFileInput" class="d-none"
                             accept=".png,.jpg,.jpeg,.gif,.webp,.TIF,.TIFF">
                         <input type="hidden" name="logo_url" id="logoUrlInput">
-                        <div id="dropzoneContent" class="text-center text-muted small">
-                            <i class="bi bi-cloud-arrow-up-fill" style="font-size:1.5rem;"></i><br>
-                            Klik, drag & drop, atau paste file/URL gambar
+                        
+                        <div id="dropzoneContent" class="py-3">
+                            <div style="width:52px; height:52px; border-radius:50%; background:#f1f5f9; color:#243864; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; font-size:24px; border:1px solid #e2e8f0;">
+                                <i class="bi bi-cloud-arrow-up-fill"></i>
+                            </div>
+                            <div class="fw-bold text-dark small mb-1">Klik, seret &amp; lepas berkas di sini</div>
+                            <div class="text-muted small">atau tempel gambar / URL langsung (Ctrl+V)</div>
                         </div>
-                        <div id="dropzonePreview" style="display:none;" class="text-center">
-                            <img id="dropzonePreviewImg" src="" style="max-height:60px;max-width:100%;object-fit:contain;">
-                            <div id="dropzonePreviewName" class="small text-muted mt-1 text-truncate"></div>
-                            <button type="button" id="dropzoneClear" class="btn btn-sm btn-outline-danger mt-1">
-                                <i class="bi bi-x"></i> Hapus
+
+                        <div id="dropzonePreview" style="display:none;" class="text-center w-100 py-2">
+                            <div class="p-2 d-inline-block rounded bg-white border mb-2">
+                                <img id="dropzonePreviewImg" src="" style="max-height:80px; max-width:200px; object-fit:contain;">
+                            </div>
+                            <div id="dropzonePreviewName" class="small text-dark fw-bold text-truncate mx-auto" style="max-width:260px;"></div>
+                            <button type="button" id="dropzoneClear" class="btn btn-sm btn-outline-danger mt-2 py-1 px-3" style="font-size:0.8rem; border-radius:6px;">
+                                <i class="bi bi-x-circle me-1"></i> Batal / Ganti Berkas
                             </button>
                         </div>
                     </div>
-                </div>
-                <div class="col-md-3">
-                    <button type="submit" class="btn btn-upload-logo w-100">
-                        <i class="bi bi-cloud-arrow-up me-2"></i>Upload
-                    </button>
                 </div>
             </div>
         </form>
     </div>
 
-    <div class="card-panel">
-        <h5>
-            <i class="bi bi-images me-2"></i>Logo Terdaftar
-            <span class="badge bg-secondary ms-2" style="font-size:0.8rem;">{{ logos|length }}</span>
-        </h5>
-        {% if logos %}
-        <div class="logo-grid" id="logoGrid">
-            {% for logo in logos %}
-            <div class="logo-card" id="card-{{ logo.id }}">
-                {% if logo.logo_file %}
-                <img src="{{ logo.logo_file.url }}" alt="{{ logo.nama_merek }}"
-                    onclick="showZoom('{{ logo.logo_file.url }}', '{{ logo.nama_merek }}')">
-                {% else %}
-                <div style="height:80px;display:flex;align-items:center;justify-content:center;color:#ced4da;">
-                    <i class="bi bi-image" style="font-size:2rem;"></i>
+    <!-- LOGO TERDAFTAR PANEL (DENGAN PENCARIAN & TAMPILAN TERKONTROL) -->
+    <div class="card-panel-modern">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <div class="panel-title mb-1">
+                    <i class="bi bi-images" style="color:#243864;"></i>
+                    <span>Basis Data Logo Terdaftar</span>
+                    <span class="badge bg-light text-dark border ms-2" style="font-size:0.8rem;">
+                        {{ total_logos|default:logos|length }} Logo Total
+                    </span>
                 </div>
+                <p class="text-muted small mb-0">
+                    Menampilkan logo terdaftar yang diindeks dalam sistem penelusuran.
+                </p>
+            </div>
+
+            <!-- Pencarian Logo Langsung -->
+            <form method="GET" action="{% url 'logo_upload' %}" class="d-flex gap-2" style="min-width: 280px;">
+                <div class="input-group">
+                    <input type="text" name="q" class="form-control form-control-sm"
+                        placeholder="Cari logo merek..." value="{{ search_q|default:'' }}"
+                        style="border-radius:6px 0 0 6px; border:1px solid #cbd5e1;">
+                    <button class="btn btn-sm btn-primary-custom px-3" type="submit" style="border-radius:0 6px 6px 0;">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+                {% if search_q %}
+                <a href="{% url 'logo_upload' %}" class="btn btn-sm btn-neutral-custom" title="Reset pencarian">
+                    <i class="bi bi-x-lg"></i>
+                </a>
                 {% endif %}
-                <div class="logo-name" title="{{ logo.nama_merek }}">{{ logo.nama_merek }}</div>
+            </form>
+        </div>
+
+        {% if logos %}
+        <div class="logo-grid-modern" id="logoGrid">
+            {% for logo in logos %}
+            <!-- Elemen logo dengan batas tampilan awal (default 24 pertama ditampilkan) -->
+            <div class="logo-card-modern logo-card-item {% if forloop.counter > 24 and not search_q %}d-none{% endif %}" id="card-{{ logo.id }}">
+                <div class="logo-card-img-wrap">
+                    {% if logo.logo_file %}
+                    <img src="{{ logo.logo_file.url }}" alt="{{ logo.nama_merek }}"
+                        onclick="showZoom('{{ logo.logo_file.url }}', '{{ logo.nama_merek }}')"
+                        title="Klik untuk memperbesar {{ logo.nama_merek }}" loading="lazy">
+                    {% else %}
+                    <i class="bi bi-image" style="font-size:2rem; color:#cbd5e1;"></i>
+                    {% endif %}
+                </div>
+                <div class="logo-card-title" title="{{ logo.nama_merek }}">
+                    {{ logo.nama_merek }}
+                </div>
             </div>
             {% endfor %}
         </div>
+
+        {% if logos|length > 24 and not search_q %}
+        <div class="text-center mt-4" id="loadMoreContainer">
+            <button type="button" class="btn-load-more" id="btnLoadMore">
+                <i class="bi bi-grid-3x3-gap"></i>
+                <span>Tampilkan Lebih Banyak Logo ({{ logos|length }} total)</span>
+            </button>
+        </div>
+        {% endif %}
+
         {% else %}
         <div class="text-center py-5 text-muted">
-            <i class="bi bi-inbox" style="font-size:3rem;display:block;margin-bottom:12px;"></i>
-            Belum ada logo di database.
+            <div style="width:58px; height:58px; border-radius:50%; background:#f1f5f9; display:flex; align-items:center; justify-content:center; margin:0 auto 12px; font-size:26px; color:#94a3b8; border:1px solid #e2e8f0;">
+                <i class="bi bi-inbox"></i>
+            </div>
+            <h6 class="fw-bold text-dark mb-1">
+                {% if search_q %}Tidak Ada Logo Ditemukan untuk "{{ search_q }}"{% else %}Belum Ada Logo Terdaftar{% endif %}
+            </h6>
+            <p class="small text-muted mb-0">
+                {% if search_q %}Silakan coba kata kunci lain atau reset filter.{% else %}Gunakan formulir di atas untuk mengunggah logo pertama.{% endif %}
+            </p>
         </div>
         {% endif %}
     </div>
-    <div id="zoomModal" onclick="this.style.display='none'"
-    style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(0,0,0,0.85);
-            align-items:center; justify-content:center; cursor:zoom-out;">
-    <img id="zoomImg" style="max-width:85vw; max-height:85vh; border-radius:8px;">
+
+    <!-- ZOOM MODAL -->
+    <div id="zoomModal" onclick="this.style.display='none'">
+        <div class="position-relative">
+            <button type="button" class="btn btn-sm btn-light position-absolute top-0 end-0 m-2 rounded-circle"
+                    style="width:34px; height:34px; z-index:10; border:1px solid #cbd5e1;">
+                <i class="bi bi-x-lg"></i>
+            </button>
+            <img id="zoomImg" alt="Preview Logo">
+        </div>
     </div>
 
 </div>
@@ -135,6 +382,7 @@
         document.getElementById('zoomImg').src = url;
         document.getElementById('zoomModal').style.display = 'flex';
     }
+
     const logoFileInput   = document.getElementById('logoFileInput');
     const logoUrlInput    = document.getElementById('logoUrlInput');
     const dropzone        = document.getElementById('logoDropzone');
@@ -143,7 +391,6 @@
     const previewImg      = document.getElementById('dropzonePreviewImg');
     const previewName     = document.getElementById('dropzonePreviewName');
 
-    // Prefill nama merek dari query param (?nama=...)
     const urlParams   = new URLSearchParams(window.location.search);
     const prefillNama = urlParams.get('nama');
     if (prefillNama) document.getElementById('namaMerekInput').value = prefillNama;
@@ -223,11 +470,11 @@
                                () => location.reload());
             } else {
                 tampilkanNotif('error', data.message || 'Terjadi kesalahan.');
-                btn.disabled = false; btn.innerHTML = '<i class="bi bi-cloud-arrow-up me-2"></i>Upload';
+                btn.disabled = false; btn.innerHTML = '<i class="bi bi-cloud-arrow-up-fill me-1"></i> Unggah Logo ke Database';
             }
         } catch(e) {
             tampilkanNotif('error', 'Gagal terhubung ke server.');
-            btn.disabled = false; btn.innerHTML = '<i class="bi bi-cloud-arrow-up me-2"></i>Upload';
+            btn.disabled = false; btn.innerHTML = '<i class="bi bi-cloud-arrow-up-fill me-1"></i> Unggah Logo ke Database';
         }
     });
 
@@ -255,5 +502,27 @@
             showUrlPreview(pastedText);
         }
     });
+
+    // "Tampilkan Lebih Banyak" untuk performa grid logo yang cepat
+    const btnLoadMore = document.getElementById('btnLoadMore');
+    if (btnLoadMore) {
+        btnLoadMore.addEventListener('click', function() {
+            const hiddenItems = document.querySelectorAll('.logo-card-item.d-none');
+            // Tampilkan 48 item berikutnya setiap klik
+            let count = 0;
+            hiddenItems.forEach(item => {
+                if (count < 48) {
+                    item.classList.remove('d-none');
+                    count++;
+                }
+            });
+            const remaining = document.querySelectorAll('.logo-card-item.d-none').length;
+            if (remaining === 0) {
+                document.getElementById('loadMoreContainer').remove();
+            } else {
+                this.querySelector('span').textContent = `Tampilkan Lebih Banyak (${remaining} tersisa)`;
+            }
+        });
+    }
 </script>
 {% endblock %}

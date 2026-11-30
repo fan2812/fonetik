@@ -9,7 +9,6 @@ urlpatterns = [
     path('admin/',         admin.site.urls),
     path('',               views.search_view,       name='search_view'),
     path('login/',         auth_views.LoginView.as_view(template_name='registration/login.html'), name='login'),
-    path('register/',      views.register,           name='register'),
     path('logout/',        views.logout_view,        name='logout'),
     path('upload/',        views.upload_database,    name='upload_database'),
     path('log/',           views.database_log_view,  name='database_log'),

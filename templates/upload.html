@@ -6,7 +6,7 @@
 {% block brand_title %}Admin Panel - Update DB Merek{% endblock %}
 
 {% block navbar_buttons %}
-<a href="{% url 'search_view' %}" class="btn-nav-custom btn-nav-light">
+    <a href="{% url 'search_view' %}" class="btn-nav-custom btn-nav-light">
         <i class="bi bi-soundwave"></i> Cari Merek
     </a>
     <a href="{% url 'database_log' %}?from=merek" class="btn-nav-custom btn-nav-light">
@@ -22,120 +22,253 @@
 
 {% block extra_style %}
 <style>
-    body { padding-top: 110px; }
-    .section-card {
-        background: white; border-radius: 12px;
-        box-shadow: 0 10px 25px rgba(0,0,0,0.08); padding: 32px 40px;
+    .section-card-modern {
+        background: #ffffff;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-subtle);
+        padding: 30px 32px;
         margin-bottom: 24px;
-    }
-    .section-title {
-        font-weight: 700; color: #313E5E; font-size: 1rem;
-        text-transform: uppercase; letter-spacing: 0.5px;
-        margin-bottom: 20px; padding-bottom: 12px;
-        border-bottom: 2px solid #f1f3f5;
-        display: flex; align-items: center; gap: 8px;
+        position: relative;
+        overflow: hidden;
     }
 
-    /* ── Manual entry ── */
-    .manual-row { display: flex; gap: 10px; }
-    .manual-input {
-        flex: 1; height: 44px; border: 2px solid #dee2e6; border-radius: 8px;
-        padding: 0 14px; font-size: 0.95rem; font-family: inherit;
-        text-transform: uppercase; transition: border-color 0.2s;
+    .section-card-modern::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--djki-gradient);
     }
-    .manual-input:focus { outline: none; border-color: #313E5E; }
+
+    .section-title-modern {
+        font-weight: 800;
+        color: #243864;
+        font-size: 1.05rem;
+        letter-spacing: -0.2px;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .section-badge {
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        border-radius: 50px;
+        letter-spacing: 0.5px;
+    }
+
+    /* Manual Input */
+    .manual-row-modern {
+        display: flex;
+        gap: 12px;
+        margin-top: 14px;
+    }
+
+    .manual-input-modern {
+        flex: 1;
+        height: 48px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 0 16px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: #1e293b;
+        transition: border-color 0.18s ease;
+    }
+
+    .manual-input-modern:focus {
+        outline: none;
+        border-color: #243864;
+    }
+
+    /* Tombol Tambahkan: Nyaman & Bersih */
     .btn-add-manual {
-        height: 44px; padding: 0 22px; background-color: #313E5E; color: white;
-        border: none; border-radius: 8px; font-weight: 700; font-size: 0.9rem;
-        cursor: pointer; white-space: nowrap; transition: background 0.2s;
-    }
-    .btn-add-manual:disabled { background-color: #6c757d; cursor: not-allowed; }
-    .btn-add-manual:not(:disabled):hover { background-color: #232c45; }
-
-    /* ── File upload ── */
-    .upload-zone {
-        border: 2px dashed #ced4da; border-radius: 10px;
-        padding: 40px 20px; text-align: center; background: #fcfcfc; cursor: pointer;
-        transition: all 0.2s;
-    }
-    .upload-zone:hover { background: #f1f3f5; border-color: #313E5E; }
-    .upload-zone.dragover { background: #eef2ff; border-color: #313E5E; }
-    .btn.btn-submit-upload {
-        background-color: #4a5a85; color: #fff; font-weight: 700;
-        padding: 12px 35px; border-radius: 8px; margin-top: 20px; border: none;
-        transition: background-color 0.2s, color 0.2s;
-    }
-    .btn.btn-submit-upload:disabled {
-        background-color: #4a5a85; color: #fff; opacity: 0.55; cursor: not-allowed;
-    }
-    .btn.btn-submit-upload:not(:disabled):hover,
-    .btn.btn-submit-upload:not(:disabled):active {
-        background-color: #FECD08; color: #313E5E;
+        height: 48px;
+        padding: 0 24px;
+        background-color: #243864;
+        color: #ffffff;
+        border: 1px solid #1a294b;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.92rem;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.18s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
     }
 
-    .min-rows-note {
-        background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px;
-        padding: 10px 14px; font-size: 0.85rem; color: #795548;
-        margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+    .btn-add-manual:not(:disabled):hover {
+        background-color: #1a294b;
+        border-color: #121d36;
+        color: #ffffff;
+    }
+
+    .btn-add-manual:disabled {
+        background-color: #cbd5e1;
+        border-color: #cbd5e1;
+        color: #64748b;
+        cursor: not-allowed;
+    }
+
+    /* File upload */
+    .upload-zone-modern {
+        border: 2px dashed #cbd5e1;
+        border-radius: var(--radius-md);
+        padding: 34px 20px;
+        text-align: center;
+        background: #f8fafc;
+        cursor: pointer;
+        transition: background-color 0.18s ease, border-color 0.18s ease;
+        position: relative;
+    }
+
+    .upload-zone-modern:hover {
+        background: #f1f5f9;
+        border-color: #243864;
+    }
+
+    .upload-zone-modern.dragover {
+        background: var(--djki-blue-soft);
+        border-color: #243864;
+    }
+
+    /* Tombol Mulai Unggah */
+    .btn-submit-upload-modern {
+        background-color: #243864;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.95rem;
+        padding: 12px 36px;
+        border-radius: 8px;
+        margin-top: 22px;
+        border: 1px solid #1a294b;
+        transition: background-color 0.18s ease;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-submit-upload-modern:not(:disabled):hover {
+        background-color: #1a294b;
+        border-color: #121d36;
+        color: #ffffff;
+    }
+
+    .btn-submit-upload-modern:disabled {
+        background-color: #cbd5e1;
+        border-color: #cbd5e1;
+        color: #64748b;
+        cursor: not-allowed;
+    }
+
+    .min-rows-note-modern {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 8px;
+        padding: 12px 16px;
+        font-size: 0.88rem;
+        color: #92400e;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .progress-bar-modern {
+        height: 18px;
+        border-radius: 9px;
+        background: #e2e8f0;
+        overflow: hidden;
+    }
+
+    .progress-bar-modern .progress-bar {
+        background: linear-gradient(135deg, #FECD08 0%, #243864 100%);
+        font-weight: 700;
+        font-size: 0.76rem;
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container">
+<div class="container py-4">
     <div class="row justify-content-center">
-        <div class="col-md-8">
+        <div class="col-lg-8 col-md-10">
 
-            <!-- ══ BAGIAN 1: TAMBAH MANUAL ══ -->
-            <div class="section-card">
-                <div class="section-title">
-                    <i class="bi bi-pencil-square"></i> Tambah Merek Manual
+            <!-- BAGIAN 1: TAMBAH MANUAL -->
+            <div class="section-card-modern">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="section-title-modern">
+                        <i class="bi bi-pencil-square" style="color:#243864;"></i>
+                        <span>Tambah Merek Manual</span>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary border section-badge">Mode Satuan</span>
                 </div>
-                <p class="text-muted small mb-3">
-                    Tambahkan satu merek sekaligus. Gunakan ini untuk jumlah merek di bawah 21.
+                <p class="text-muted small mb-0">
+                    Tambahkan satu entri merek baru ke basis data penelusuran secara langsung.
                 </p>
-                <div class="manual-row">
-                    <input type="text" id="manualInput" class="manual-input"
-                        placeholder="Ketik nama merek..." maxlength="255">
+                <div class="manual-row-modern">
+                    <input type="text" id="manualInput" class="manual-input-modern"
+                        placeholder="Ketik nama merek baru (misal: SARI ROTI)..." maxlength="255" autocomplete="off">
                     <button type="button" id="btnAddManual" class="btn-add-manual" disabled>
-                        <i class="bi bi-plus-lg"></i> Tambah
+                        <i class="bi bi-plus-lg"></i> Tambahkan
                     </button>
                 </div>
             </div>
 
-            <!-- ══ BAGIAN 2: UPLOAD FILE ══ -->
-            <div class="section-card">
-                <div class="section-title">
-                    <i class="bi bi-file-earmark-spreadsheet"></i> Upload File (Excel / CSV)
+            <!-- BAGIAN 2: UPLOAD FILE -->
+            <div class="section-card-modern">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="section-title-modern">
+                        <i class="bi bi-file-earmark-spreadsheet-fill" style="color:#059669;"></i>
+                        <span>Impor File Merek (Excel / CSV)</span>
+                    </div>
+                    <span class="badge bg-success-subtle text-success border section-badge">Mode Masal</span>
                 </div>
 
-                <div class="min-rows-note">
-                    <i class="bi bi-info-circle-fill"></i>
-                    File harus berisi <strong>minimal 21 merek</strong>.
-                    Untuk jumlah lebih sedikit, gunakan tambah manual di atas.
+                <div class="min-rows-note-modern">
+                    <i class="bi bi-info-circle-fill fs-5" style="color:#d97706;"></i>
+                    <div>
+                        Berkas impor wajib berisi <strong>minimal 21 baris merek</strong>. Untuk penambahan di bawah 21 nama merek, gunakan fitur tambah manual di atas.
+                    </div>
                 </div>
 
                 <form id="uploadForm">
                     {% csrf_token %}
-                    <div class="upload-zone" id="dropZone"
+                    <div class="upload-zone-modern" id="dropZone"
                         onclick="document.getElementById('fileInput').click()">
-                        <i class="bi bi-cloud-arrow-up" style="font-size:46px; color:#313E5E;"></i>
-                        <h5 class="mt-2">Pilih file atau tarik ke sini</h5>
-                        <p class="text-muted small mb-0">Format: .xlsx, .xls, .csv</p>
+                        <div style="width:56px; height:56px; border-radius:50%; background:#f1f5f9; color:#243864; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; font-size:26px; border:1px solid #e2e8f0;">
+                            <i class="bi bi-cloud-arrow-up-fill"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1" style="color:#1e293b;">Pilih Berkas atau Tarik ke Sini</h6>
+                        <p class="text-muted small mb-3">Mendukung format berkas lembar kerja spreadsheet</p>
+                        <div>
+                            <span class="badge bg-light text-secondary border px-2 py-1 me-1">.XLSX</span>
+                            <span class="badge bg-light text-secondary border px-2 py-1 me-1">.XLS</span>
+                            <span class="badge bg-light text-secondary border px-2 py-1">.CSV</span>
+                        </div>
                         <input type="file" id="fileInput" name="file"
                             accept=".xlsx,.xls,.csv" style="display:none;">
                     </div>
 
-                    <div id="selected-file-name" class="text-center mt-3 fw-bold text-primary"></div>
+                    <div id="selected-file-name" class="text-center mt-3 fw-bold" style="color:#243864;"></div>
 
-                    <div class="progress mt-3" style="display:none; height:25px;">
+                    <div class="progress progress-bar-modern mt-3" style="display:none;">
                         <div class="progress-bar progress-bar-striped progress-bar-animated"
                             role="progressbar" style="width:0%">0%</div>
                     </div>
 
                     <div class="text-center">
-                        <button type="button" class="btn btn-submit-upload" id="uploadBtn" disabled>
-                            MULAI UPLOAD
+                        <button type="button" class="btn-submit-upload-modern" id="uploadBtn" disabled>
+                            <i class="bi bi-cloud-upload-fill"></i> Mulai Unggah File
                         </button>
                     </div>
                 </form>
@@ -164,7 +297,7 @@ btnAddManual.addEventListener('click', function() {
     if (!nama) return;
 
     btnAddManual.disabled  = true;
-    btnAddManual.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+    btnAddManual.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...';
 
     const fd = new FormData();
     fd.append('action', 'add_manual');
@@ -187,7 +320,7 @@ btnAddManual.addEventListener('click', function() {
     })
     .finally(() => {
         btnAddManual.disabled  = false;
-        btnAddManual.innerHTML = '<i class="bi bi-plus-lg"></i> Tambah';
+        btnAddManual.innerHTML = '<i class="bi bi-plus-lg"></i> Tambahkan';
     });
 });
 
@@ -209,7 +342,7 @@ dropZone.addEventListener('drop', e => {
 
 fileInput.addEventListener('change', function() {
     if (this.files && this.files[0]) {
-        fileNameDisplay.textContent = 'File: ' + this.files[0].name;
+        fileNameDisplay.innerHTML = `<i class="bi bi-file-earmark-check me-1"></i> Berkas Terpilih: <strong>${this.files[0].name}</strong>`;
         uploadBtn.disabled = false;
     }
 });

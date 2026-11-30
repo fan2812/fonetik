@@ -1,12 +1,19 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Terjadi Kesalahan{% endblock %}
+{% block title %}Terjadi Kesalahan Server - 500{% endblock %}
 {% block content %}
-<div class="container text-center" style="padding-top:80px;">
-    <h1 style="font-size:5rem; color:#dc3545; font-weight:800;">500</h1>
-    <p class="text-muted mb-4">Terjadi kesalahan pada server. Silakan coba lagi nanti.</p>
-    <a href="{% url 'search_view' %}" class="btn" style="background:#313E5E; color:white; padding:10px 28px; border-radius:8px;">
-        Kembali ke Beranda
-    </a>
+<div class="container text-center py-5">
+    <div style="max-width:500px; margin:40px auto 60px;">
+        <div style="font-size:5.5rem; color:#dc2626; font-weight:900; line-height:1; letter-spacing:-2px; margin-bottom:12px;">
+            5<span style="color:var(--djki-yellow);">0</span>0
+        </div>
+        <h4 class="fw-bold text-dark mb-2">Terjadi Kesalahan pada Server</h4>
+        <p class="text-muted mb-4" style="line-height:1.6;">
+            Sistem sedang mengalami kendala teknis saat memproses permintaan Anda. Silakan coba kembali beberapa saat lagi.
+        </p>
+        <a href="{% url 'search_view' %}" class="btn btn-primary-custom" style="height:44px; padding:0 24px; font-weight:600;">
+            <i class="bi bi-arrow-clockwise me-2"></i> Muat Ulang Beranda
+        </a>
+    </div>
 </div>
 {% endblock %}

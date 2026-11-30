@@ -22,145 +22,328 @@
             </button>
         </form>
     {% else %}
-        <a href="{% url 'login' %}" class="btn-nav-custom btn-nav-white">Login Admin</a>
+        <a href="{% url 'login' %}" class="btn-nav-custom btn-nav-white">
+            <i class="bi bi-box-arrow-in-right"></i> Login Admin
+        </a>
     {% endif %}
 {% endblock %}
 
 {% block extra_style %}
 <style>
-    .tab-bar { display: flex; gap: 8px; margin-bottom: 20px; margin-top: 28px; }
-    .tab-item {
-        height: 38px; padding: 6px 20px; font-weight: 600; font-size: 14px;
-        color: #6c757d !important; text-decoration: none !important;
-        border-radius: 6px; border: 1.5px solid #dee2e6; background: white;
-        transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px;
-        cursor: pointer;
+    /* Upload Card */
+    .upload-card-hero {
+        background: #ffffff;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-subtle);
+        overflow: hidden;
+        margin-bottom: 24px;
+        position: relative;
     }
-    /* Tab Merek — hover & active: kuning DJKI */
-    .tab-merek:hover,
-    .tab-merek.active { color: #313E5E !important; background: #FFCD02; border-color: #FFCD02; }
-    /* Tab Logo — hover & active: biru DJKI */
-    .tab-logo:hover,
-    .tab-logo.active { color: white !important; background: #313E5E; border-color: #313E5E; }
 
-    .upload-card {
-        background: white; border-radius: 12px; border: 1px solid #eee;
-        overflow: visible; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    .upload-card-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--djki-gradient);
     }
+
     .upload-zone {
-        border: 2px dashed #ced4da; border-radius: 8px; padding: 20px;
-        text-align: center; background: #fcfcfc; cursor: pointer;
-        transition: all 0.2s; margin: 20px 28px 0 28px;
-    }
-    .upload-zone:hover,
-    .upload-zone.dragover { background: #f1f3f5; border-color: #313E5E; }
-    .upload-zone .or-divider {
-        display: flex; align-items: center; gap: 10px; margin: 14px 0 4px 0;
-        color: #adb5bd; font-size: 0.72rem; text-transform: uppercase; font-weight: 700;
-    }
-    .upload-zone .or-divider::before,
-    .upload-zone .or-divider::after { content: ''; flex: 1; height: 1px; background: #e9ecef; }
-    .upload-zone input[type="url"] {
-        cursor: text;
+        border: 2px dashed #cbd5e1;
+        border-radius: var(--radius-md);
+        padding: 30px 20px;
+        text-align: center;
+        background: #f8fafc;
+        cursor: pointer;
+        transition: background-color 0.18s ease, border-color 0.18s ease;
+        margin: 22px 26px 0 26px;
+        position: relative;
     }
 
-    .btn-cari {
-        background-color: #313E5E; color: white !important; font-weight: 700;
-        font-size: 0.9rem; padding: 0 28px; border: none; border-radius: 6px;
-        height: 42px; white-space: nowrap; transition: background 0.2s; cursor: pointer;
+    .upload-zone:hover {
+        background: #f1f5f9;
+        border-color: #243864;
     }
-    .btn-cari:hover:not(:disabled) { background-color: #232c45; }
-    .btn-cari:disabled { background-color: #6c757d; cursor: not-allowed; }
+
+    .upload-zone.dragover {
+        background: var(--djki-blue-soft);
+        border-color: #243864;
+    }
+
+    .format-pill {
+        display: inline-block;
+        background: #e2e8f0;
+        color: #475569;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 4px;
+        margin: 2px;
+        text-transform: uppercase;
+    }
+
+    .preview-box {
+        background: repeating-conic-gradient(#f1f5f9 0% 25%, #ffffff 0% 50%) 50% / 14px 14px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        padding: 10px;
+        display: inline-block;
+    }
+
+    /* Tombol Cari Kemiripan: Warna yang Enak & Bersih */
+    .btn-cari {
+        background-color: #243864;
+        color: #ffffff !important;
+        font-weight: 600;
+        font-size: 0.95rem;
+        padding: 0 32px;
+        border: 1px solid #1a294b;
+        border-radius: 8px;
+        height: 46px;
+        white-space: nowrap;
+        transition: background-color 0.18s ease, border-color 0.18s ease;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-cari:hover:not(:disabled) {
+        background-color: #1a294b;
+        border-color: #121d36;
+        color: #ffffff !important;
+    }
+
+    .btn-cari:disabled:not(.is-loading) {
+        background-color: #cbd5e1;
+        border-color: #cbd5e1;
+        color: #64748b !important;
+        cursor: not-allowed;
+        opacity: 0.85;
+    }
+
+    .btn-cari.is-loading {
+        background-color: #243864 !important;
+        border-color: #1a294b !important;
+        color: #ffffff !important;
+        cursor: wait !important;
+        opacity: 1 !important;
+        pointer-events: none;
+    }
 
     .upload-action-row {
-        display: flex; align-items: center; justify-content: center;
-        padding: 12px 28px 20px 28px; gap: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px 26px 22px 26px;
+        gap: 16px;
     }
 
-    .stats-card {
-        border: none; border-radius: 12px; background-color: white;
-        padding: 24px 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-        height: 100%; display: flex; flex-direction: column;
-        align-items: center; justify-content: center; text-align: center;
+    /* Stats Accents */
+    .stats-card-logo-total {
+        border-left: 4px solid #243864;
     }
-    .stats-icon {
-        width: 44px; height: 44px; border-radius: 10px;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 20px; margin-bottom: 10px;
+    .stats-card-logo-total .stats-icon-wrap {
+        background: #f1f5f9;
+        color: #243864;
+        border-color: #e2e8f0;
     }
-    .stats-label { font-size: 0.72rem; color: #888; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
-    .stats-value { font-size: 2rem; font-weight: 800; color: #313E5E; margin: 4px 0 0 0; line-height: 1; }
 
+    .stats-card-logo-found {
+        border-left: 4px solid #dc2626;
+    }
+    .stats-card-logo-found .stats-icon-wrap {
+        background: #fef2f2;
+        color: #dc2626;
+        border-color: #fecaca;
+    }
+    .stats-card-logo-found .stats-value {
+        color: #dc2626;
+    }
+
+    /* Result Cards */
     .logo-result-card {
-        background: white; border-radius: 12px; border: 1px solid #eee;
-        overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-        transition: transform 0.2s, box-shadow 0.2s; height: 100%;
+        background: #ffffff;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-subtle);
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: border-color 0.18s ease;
     }
-    .logo-result-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
-    .logo-img-wrap {
-        background: #f8f9fa; padding: 20px;
-        display: flex; align-items: center; justify-content: center; height: 150px;
-    }
-    .logo-img-wrap img { max-height: 110px; max-width: 100%; object-fit: contain; }
-    .logo-card-body { padding: 14px 16px; text-align: center; border-top: 1px solid #f1f3f5; }
-    .logo-card-name {
-        font-weight: 700; color: #313E5E; font-size: 0.82rem;
-        margin-bottom: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .score-badge {
-        padding: 6px 14px; border-radius: 50px; font-weight: 800;
-        font-size: 0.85rem; display: inline-block; min-width: 72px; text-align: center;
-    }
-    .high-match { background-color: #fce4e4; color: #d9534f; border: 1px solid #f5c2c7; }
-    .mid-match  { background-color: #fff9db; color: #856404; border: 1px solid #ffeeba; }
-    .low-match  { background-color: #e8f4fd; color: #0c5460; border: 1px solid #bee5eb; }
 
-    .empty-state {
-        background: white; border-radius: 12px; border: 1px solid #eee;
-        padding: 60px 20px; text-align: center; color: #adb5bd;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    .logo-result-card:hover {
+        border-color: #94a3b8;
     }
-    .empty-state i { font-size: 48px; margin-bottom: 14px; display: block; }
-    .empty-state p { margin: 0; font-size: 0.95rem; }
+
+    .logo-img-wrap {
+        background: repeating-conic-gradient(#f8fafc 0% 25%, #ffffff 0% 50%) 50% / 14px 14px;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 150px;
+        position: relative;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .logo-img-wrap img {
+        max-height: 115px;
+        max-width: 100%;
+        object-fit: contain;
+    }
+
+    .logo-card-body {
+        padding: 14px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        flex-grow: 1;
+        gap: 6px;
+    }
+
+    .logo-card-name {
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 0.86rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+
+    .score-badge {
+        padding: 5px 12px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.82rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 74px;
+        justify-content: center;
+    }
+
+    /* Warna merah untuk kemiripan logo */
+    .high-match, .score-badge-match {
+        background-color: #fee2e2 !important;
+        color: #dc2626 !important;
+        border: 1px solid #fca5a5 !important;
+        font-weight: 800;
+    }
+
+    .mid-match {
+        background-color: #fef3c7;
+        color: #b45309;
+        border: 1px solid #fde68a;
+    }
+
+    .low-match {
+        background-color: #fee2e2;
+        color: #dc2626;
+        border: 1px solid #fca5a5;
+        font-weight: 800;
+    }
+
+    #merekSuggestions {
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid #cbd5e1;
+    }
+
+    #merekSuggestions .list-group-item {
+        padding: 9px 12px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #1e293b;
+        border-left: none;
+        border-right: none;
+    }
+
+    #merekSuggestions .list-group-item:hover {
+        background-color: #f1f5f9;
+        color: #243864;
+    }
+
+    /* Zoom Modal */
+    #zoomModal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        background: rgba(15, 23, 42, 0.75);
+        align-items: center;
+        justify-content: center;
+        cursor: zoom-out;
+        padding: 20px;
+    }
+
+    #zoomModal img {
+        max-width: 85vw;
+        max-height: 85vh;
+        border-radius: 10px;
+        background: #ffffff;
+        padding: 10px;
+        border: 1px solid #cbd5e1;
+    }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container mb-5">
 
-    <div class="tab-bar">
-        <a href="{% url 'search_view' %}" class="tab-item tab-merek">
-            <i class="bi bi-soundwave"></i>Merek
-        </a>
-        <a href="{% url 'logo_search' %}" class="tab-item tab-logo active">
-            <i class="bi bi-image"></i>Logo
-        </a>
+    <!-- TAB BAR: MEREK / LOGO -->
+    <div class="d-flex justify-content-start">
+        <div class="tab-bar">
+            <a href="{% url 'search_view' %}" class="tab-item tab-merek">
+                <i class="bi bi-soundwave"></i> Penelusuran Merek
+            </a>
+            <a href="{% url 'logo_search' %}" class="tab-item tab-logo active">
+                <i class="bi bi-image"></i> Penelusuran Logo
+            </a>
+        </div>
     </div>
 
-    <div class="upload-card">
+    <!-- UPLOAD CARD -->
+    <div class="upload-card-hero">
         <form method="POST" enctype="multipart/form-data" id="logoForm">
             {% csrf_token %}
 
-            <div class="upload-zone" id="dropZone"
-                onclick="document.getElementById('logoInput').click()">
+            <div class="upload-zone" id="dropZone" onclick="document.getElementById('logoInput').click()">
 
                 <div id="drop-placeholder" {% if query_logo %}style="display:none;"{% endif %}>
-                    <i class="bi bi-cloud-arrow-up" style="font-size:32px; color:#313E5E;"></i>
-                    <p class="mb-0 mt-2 fw-bold" style="color:#495057;">Klik, drag &amp; drop, atau paste file/URL</p>
-                    <p class="text-muted small mb-0">Format: PNG, JPG, WebP, GIF, TIF</p>
+                    <div style="width:56px; height:56px; border-radius:50%; background:#f1f5f9; color:#243864; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; font-size:26px; border:1px solid #e2e8f0;">
+                        <i class="bi bi-cloud-arrow-up-fill"></i>
+                    </div>
+                    <h6 class="fw-bold mb-1" style="color:#1e293b;">Unggah Gambar Logo</h6>
+                    <p class="text-muted small mb-2">Klik area ini, seret &amp; lepas berkas, atau tempel (Ctrl+V) langsung</p>
+                    <div>
+                        <span class="format-pill">PNG</span>
+                        <span class="format-pill">JPG</span>
+                        <span class="format-pill">WEBP</span>
+                        <span class="format-pill">GIF</span>
+                        <span class="format-pill">TIF</span>
+                    </div>
                 </div>
 
                 <div id="preview-wrap" {% if query_logo %}style="display:block;"{% else %}style="display:none;"{% endif %}>
-                    <img id="preview-img"
-                        src="{% if query_logo %}{{ query_logo }}{% endif %}"
-                        alt="Preview"
-                        style="max-height:120px; max-width:260px; border-radius:8px;
-                                border:1px solid #dee2e6; object-fit:contain;
-                                background:white; padding:6px;">
-                    <p id="preview-name" class="text-muted small mt-2 mb-0">
-                        {% if query_logo %}Logo yang dicari{% endif %}
+                    <div class="preview-box">
+                        <img id="preview-img"
+                            src="{% if query_logo %}{{ query_logo }}{% endif %}"
+                            alt="Preview"
+                            style="max-height:110px; max-width:240px; object-fit:contain;">
+                    </div>
+                    <p id="preview-name" class="fw-bold text-dark small mt-2 mb-1">
+                        {% if query_logo %}Logo Terpilih{% endif %}
                     </p>
-                    <p style="font-size:0.72rem; color:#adb5bd;" class="mb-0">Klik untuk ganti</p>
+                    <span class="badge bg-light text-secondary border small">
+                        <i class="bi bi-arrow-repeat me-1"></i>Klik area untuk mengganti logo
+                    </span>
                 </div>
 
                 <input type="file" id="logoInput" name="logo"
@@ -170,33 +353,33 @@
                 <input type="hidden" id="tmpLogoPathInput" name="tmp_logo_path" value="{{ tmp_logo_path|default:'' }}">
             </div>
 
-            <div class="mx-auto mt-3 mb-1 position-relative" style="max-width:400px;">
-                <label class="form-label small text-muted mb-1" for="namaMerekInput">
-                    Nama merek <span class="text-muted">(opsional)</span>
+            <div class="mx-auto mt-4 px-3" style="max-width:440px;">
+                <label class="form-label small fw-bold text-secondary mb-1" for="namaMerekInput">
+                    Nama Merek <span class="fw-normal text-muted">(Opsional untuk verifikasi OCR)</span>
                 </label>
-                <input type="text" id="namaMerekInput" name="nama_merek" class="form-control"
-                    placeholder="Ketik nama merek..." autocomplete="off"
-                    value="{{ nama_merek_qry|default:'' }}">
-                <div id="merekSuggestions" class="list-group position-absolute w-100"
-                    style="z-index:1000; display:none; max-height:200px; overflow-y:auto;"></div>
+                <div class="position-relative">
+                    <input type="text" id="namaMerekInput" name="nama_merek" class="form-control"
+                        placeholder="Contoh: AQUA, INDOMIE..." autocomplete="off"
+                        style="border-radius:8px; padding:10px 14px; border:1.5px solid #cbd5e1;"
+                        value="{{ nama_merek_qry|default:'' }}">
+                    <div id="merekSuggestions" class="list-group position-absolute w-100"
+                        style="z-index:1000; display:none; max-height:200px; overflow-y:auto; top:100%; margin-top:4px;"></div>
+                </div>
 
-                <div class="form-check mt-2">
+                <div class="form-check mt-3">
                     <input class="form-check-input" type="checkbox" name="validasi_ocr"
                         id="validasiOcrCheckbox" value="1" checked>
-                    <label class="form-check-label small text-muted" for="validasiOcrCheckbox">
-                        Validasi Logo Dengan Nama Merek
+                    <label class="form-check-label small text-secondary" for="validasiOcrCheckbox">
+                        Validasi teks pada logo menggunakan OCR
                     </label>
                 </div>
             </div>
 
             <div class="upload-action-row">
-                <span id="spinner-wrap" style="display:none; color:#6c757d; font-size:0.85rem;">
-                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-                    Menganalisis...
-                </span>
                 <button type="submit" class="btn btn-cari" id="searchBtn"
                         {% if not query_logo %}disabled{% endif %}>
-                    CARI KEMIRIPAN
+                    <i class="bi bi-search"></i>
+                    <span>Cari Kemiripan Logo</span>
                 </button>
             </div>
         </form>
@@ -207,102 +390,134 @@
     {% endif %}
 
     {% if peringatan_nama %}
-        {% include 'partials/notif_card.html' with tipe='warning' pesan='Nama merek yang diketik tidak cocok dengan teks yang terdeteksi di gambar.' isi_template='partials/pilihan_nama_merek.html' %}
+        {% include 'partials/pilihan_nama_merek.html' %}
     {% endif %}
 
+    <!-- STATS CARDS -->
     <div class="row g-3 mb-4">
-        <div class="col-6">
-            <div class="stats-card">
-                <div class="stats-icon" style="background:#EAF0FF;">
-                    <i class="bi bi-database" style="color:#313E5E;"></i>
+        <div class="col-sm-6">
+            <div class="stats-card-modern stats-card-logo-total">
+                <div class="stats-icon-wrap">
+                    <i class="bi bi-images"></i>
                 </div>
-                <div class="stats-label">Total Logo Terdaftar</div>
-                <div class="stats-value">{{ total_logo_db }}</div>
+                <div class="stats-info">
+                    <span class="stats-label">Total Logo Terdaftar</span>
+                    <span class="stats-value">{{ total_logo_db }}</span>
+                </div>
             </div>
         </div>
-        <div class="col-6">
-            <div class="stats-card" style="border-left: 4px solid #d9534f;">
-                <div class="stats-icon" style="background:#fce4e4;">
-                    <i class="bi bi-images" style="color:#d9534f;"></i>
+        <div class="col-sm-6">
+            <div class="stats-card-modern stats-card-logo-found">
+                <div class="stats-icon-wrap">
+                    <i class="bi bi-ui-checks-grid"></i>
                 </div>
-                <div class="stats-label">Kemiripan Ditemukan</div>
-                <div class="stats-value" style="color:#d9534f;">{{ kemiripan_ditemukan|default:0 }}</div>
+                <div class="stats-info">
+                    <span class="stats-label">Kemiripan Ditemukan</span>
+                    <span class="stats-value">{{ kemiripan_ditemukan|default:0 }}</span>
+                </div>
             </div>
         </div>
     </div>
 
+    <!-- HASIL RESCUE (NAMA SERUPA SUDAH TERDAFTAR) -->
     {% if hasil_rescue %}
-    <h6 class="text-muted mt-2 mb-2">Merek serupa sudah terdaftar</h6>
-    <div class="row g-3">
-        {% for item in hasil_rescue %}
-        <div class="col-lg-3 col-md-4 col-sm-6">
-            <div class="logo-result-card">
-                <div class="logo-img-wrap">
-                    {% if item.logo_url %}
-                    <img src="{{ item.logo_url }}" alt="{{ item.nama_merek }}"
-                    style="cursor:zoom-in;"
-                    onclick="showZoom(this.src)">
-                    {% else %}
-                    <i class="bi bi-image" style="font-size:40px;color:#dee2e6;"></i>
-                    {% endif %}
-                </div>
-                <div class="logo-card-body">
-                    <div class="logo-card-name" title="{{ item.nama_merek }}">{{ item.nama_merek }}</div><br>
-                    <span class="badge bg-warning text-dark mb-1">Merek serupa sudah terdaftar</span><br>
-                    <span class="score-badge low-match">{{ item.similarity }}%</span>
+    <div class="mb-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill font-monospace fw-bold border">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i> MEREK SERUPA TERDAFTAR
+            </span>
+            <span class="small text-muted">Ditemukan merek terdaftar yang mirip dengan logo ini</span>
+        </div>
+        <div class="row g-3">
+            {% for item in hasil_rescue %}
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="logo-result-card">
+                    <div class="logo-img-wrap">
+                        {% if item.logo_url %}
+                        <img src="{{ item.logo_url }}" alt="{{ item.nama_merek }}"
+                            style="cursor:zoom-in;"
+                            onclick="showZoom(this.src)" title="Klik untuk memperbesar">
+                        {% else %}
+                        <i class="bi bi-image" style="font-size:36px; color:#cbd5e1;"></i>
+                        {% endif %}
+                    </div>
+                    <div class="logo-card-body">
+                        <div class="logo-card-name" title="{{ item.nama_merek }}">{{ item.nama_merek }}</div>
+                        <span class="score-badge high-match">
+                            <i class="bi bi-exclamation-circle-fill"></i> {{ item.similarity }}%
+                        </span>
+                    </div>
                 </div>
             </div>
+            {% endfor %}
         </div>
-        {% endfor %}
     </div>
     {% endif %}
 
+    <!-- HASIL VISUAL -->
     {% if hasil_visual %}
-    <h6 class="text-muted mt-4 mb-2">Cocok secara visual</h6>
-    <div class="row g-3">
-        {% for item in hasil_visual %}
-        <div class="col-lg-3 col-md-4 col-sm-6">
-            <div class="logo-result-card">
-                <div class="logo-img-wrap">
-                    {% if item.logo_url %}
-                    <img src="{{ item.logo_url }}" alt="{{ item.nama_merek }}"
-                    style="cursor:zoom-in;"
-                    onclick="showZoom(this.src)">
-                    {% else %}
-                    <i class="bi bi-image" style="font-size:40px;color:#dee2e6;"></i>
-                    {% endif %}
-                </div>
-                <div class="logo-card-body">
-                    <div class="logo-card-name" title="{{ item.nama_merek }}">{{ item.nama_merek }}</div>
-                    <span class="score-badge
-                        {% if item.similarity >= 90 %}high-match
-                        {% elif item.similarity >= 80 %}mid-match
-                        {% else %}low-match{% endif %}">
-                        {{ item.similarity }}%
-                    </span>
+    <div class="mb-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="badge text-white px-3 py-2 rounded-pill font-monospace fw-bold" style="background:#243864;">
+                <i class="bi bi-eye-fill me-1"></i> KEMIRIPAN VISUAL
+            </span>
+            <span class="small text-muted">Berdasarkan pencocokan fitur visual deep learning</span>
+        </div>
+        <div class="row g-3">
+            {% for item in hasil_visual %}
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="logo-result-card">
+                    <div class="logo-img-wrap">
+                        {% if item.logo_url %}
+                        <img src="{{ item.logo_url }}" alt="{{ item.nama_merek }}"
+                            style="cursor:zoom-in;"
+                            onclick="showZoom(this.src)" title="Klik untuk memperbesar">
+                        {% else %}
+                        <i class="bi bi-image" style="font-size:36px; color:#cbd5e1;"></i>
+                        {% endif %}
+                    </div>
+                    <div class="logo-card-body">
+                        <div class="logo-card-name" title="{{ item.nama_merek }}">{{ item.nama_merek }}</div>
+                        <span class="score-badge high-match">
+                            <i class="bi bi-exclamation-circle-fill"></i> {{ item.similarity }}%
+                        </span>
+                    </div>
                 </div>
             </div>
+            {% endfor %}
         </div>
-        {% endfor %}
     </div>
     {% endif %}
 
+    <!-- EMPTY STATE -->
     {% if not hasil_visual and not hasil_rescue and not peringatan_nama %}
-    <div class="empty-state">
+    <div class="modern-card p-5 text-center text-muted">
+        <div style="width:64px; height:64px; border-radius:50%; background:#f1f5f9; display:flex; align-items:center; justify-content:center; margin:0 auto 14px; font-size:28px; color:#94a3b8; border:1px solid #e2e8f0;">
+            {% if query_logo %}
+            <i class="bi bi-shield-check text-success"></i>
+            {% else %}
+            <i class="bi bi-image text-primary"></i>
+            {% endif %}
+        </div>
         {% if query_logo %}
-            <i class="bi bi-search"></i>
-            <p>Tidak ada logo yang cukup mirip ditemukan<br><small class="text-muted">Batas kemiripan menyesuaikan jenis logo (simbol, campuran, teks)</small></p>
+            <h6 class="fw-bold text-dark mb-1">Tidak Ditemukan Logo yang Serupa</h6>
+            <p class="small text-muted mb-0">Logo yang diuji tidak memiliki kemiripan signifikan dengan basis data logo yang terdaftar.</p>
         {% else %}
-            <i class="bi bi-image"></i>
-            <p>Upload logo untuk mulai pengecekan kemiripan</p>
+            <h6 class="fw-bold text-dark mb-1">Mulai Pemeriksaan Kemiripan Logo</h6>
+            <p class="small text-muted mb-0">Unggah berkas logo pada area di atas untuk memulai analisis kesamaan visual.</p>
         {% endif %}
     </div>
     {% endif %}
 
-    <div id="zoomModal" onclick="this.style.display='none'"
-    style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(0,0,0,0.85);
-            align-items:center; justify-content:center; cursor:zoom-out;">
-    <img id="zoomImg" style="max-width:85vw; max-height:85vh; border-radius:8px;">
+    <!-- ZOOM MODAL -->
+    <div id="zoomModal" onclick="this.style.display='none'">
+        <div class="position-relative">
+            <button type="button" class="btn btn-sm btn-light position-absolute top-0 end-0 m-2 rounded-circle"
+                    style="width:34px; height:34px; z-index:10; border:1px solid #cbd5e1;">
+                <i class="bi bi-x-lg"></i>
+            </button>
+            <img id="zoomImg" alt="Preview Gambar">
+        </div>
     </div>
 </div>
 {% endblock %}
@@ -321,12 +536,13 @@
     const spinnerWrap     = document.getElementById('spinner-wrap');
 
     function updateSearchButtonState() {
+        if (searchBtn.classList.contains('is-loading')) return;
         const hasImage = previewWrap.style.display === 'block';
         searchBtn.disabled = !hasImage;
     }
 
     function showPreview(file) {
-        tmpLogoPathInput.value = '';   // gambar baru menggantikan file sementara lama
+        tmpLogoPathInput.value = '';
         const reader = new FileReader();
         reader.onload = e => {
             previewImg.src                = e.target.result;
@@ -402,7 +618,6 @@
         }
     });
 
-    // --- Autocomplete nama merek (live search, debounced) ---
     const namaMerekInput = document.getElementById('namaMerekInput');
     const merekSuggestions = document.getElementById('merekSuggestions');
     let debounceTimer = null;
@@ -442,7 +657,7 @@
                     merekSuggestions.style.display = 'block';
                 })
                 .catch(() => { merekSuggestions.style.display = 'none'; });
-        }, 300); // debounce 300ms — jangan nge-GET tiap keystroke
+        }, 300);
     });
 
     document.addEventListener('click', function(e) {
@@ -452,14 +667,24 @@
     });
 
     document.getElementById('logoForm').addEventListener('submit', function() {
-        searchBtn.disabled        = true;
-        spinnerWrap.style.display = 'inline';
+        searchBtn.disabled = true;
+        searchBtn.classList.add('is-loading');
+        searchBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2 text-warning" role="status" aria-hidden="true"></span><span>Menganalisis kemiripan visual...</span>';
+    });
+
+    function resetSearchButton() {
+        searchBtn.classList.remove('is-loading');
+        searchBtn.innerHTML = '<i class="bi bi-search"></i> <span>Cari Kemiripan Logo</span>';
+        updateSearchButtonState();
+    }
+
+    window.addEventListener('pageshow', function() {
+        resetSearchButton();
     });
 </script>
 
 {% if rate_limit_sisa %}
 <script>
-    // Hitung mundur di kartu "Terlalu banyak pencarian" (berbasis jam, jadi tidak melenceng)
     (function () {
         const msg = document.querySelector('.notif-card .notif-msg');
         if (!msg) return;

@@ -6,80 +6,171 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Penelusuran Merek{% endblock %}</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 & Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
+        :root {
+            --djki-yellow: #FECD08;
+            --djki-yellow-hover: #FFD426;
+            --djki-yellow-soft: #fffdf0;
+            --djki-yellow-border: #f2c700;
+            --djki-blue: #2A3B68;
+            --djki-blue-hover: #1e2c52;
+            --djki-blue-soft: #f4f6fb;
+            --djki-blue-border: #d5dced;
+            --djki-gradient: linear-gradient(135deg, #FECD08 0%, #FECD08 18%, #c9a200 38%, #2A3B68 70%, #1e2c52 100%);
+            --border-subtle: #e2e8f0;
+            --border-focus: #2A3B68;
+            --radius-sm: 8px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --radius-xl: 18px;
+            
+            /* SEMUA SHADOW DIHAPUS (FLAT MODERN & CLEAN) */
+            --card-shadow: none !important;
+            --card-shadow-hover: none !important;
+        }
+
+        * {
+            box-sizing: border-box;
+            box-shadow: none !important;
+            text-shadow: none !important;
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
-            background-color: #f8f9fa;
+            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            background-color: #f8fafc;
+            color: #1e293b;
             margin: 0;
             min-height: 100vh;
-            padding-top: 95px;
+            padding-top: 96px;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
         }
+
         #header, .header { display: none !important; }
 
+        /* ================= NAVBAR ================= */
         .navbar-custom {
-            background: linear-gradient(135deg, #FECD08 0%, #FECD08 15%, #c9a200 35%, #313E5E 65%);
+            background: var(--djki-gradient);
+            border-bottom: 2px solid rgba(254, 205, 8, 0.4);
             z-index: 10000;
+            padding: 10px 0;
+            min-height: 94px;
         }
 
-        .brand-text {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: white;
-            line-height: 1.2;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
-            text-shadow: 0 1px 4px rgba(0,0,0,0.45);
-        }
-
-        /* Logo + nama app dalam satu kotak putih (gaya sama dengan header PDKKI) */
         .brand-lockup {
             display: flex;
             align-items: center;
             gap: 12px;
-            height: 55px;
-            padding: 5px;
-            background-color: #fff;
-            border-radius: 8px;
-            margin-top: -2px;
+            height: 54px;
+            padding: 5px 14px 5px 8px;
+            background-color: #ffffff;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.8);
             flex-shrink: 0;
         }
-        .brand-lockup img { display: block; flex-shrink: 0; height: 45px; width: auto; }
-        .brand-divider { height: 26px; width: 2px; flex-shrink: 0; background-color: #cbd5e1; }
+
+        .brand-lockup img {
+            display: block;
+            flex-shrink: 0;
+            height: 42px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .brand-divider {
+            height: 26px;
+            width: 2px;
+            flex-shrink: 0;
+            background-color: #e2e8f0;
+            border-radius: 1px;
+        }
+
         .brand-app {
+            display: flex;
             flex-direction: column;
             justify-content: center;
             text-align: left;
-            line-height: 1.1;
-            padding-right: 12px;
-            font-family: 'Inter', sans-serif;
+            line-height: 1.15;
+            padding-right: 4px;
         }
+
         .brand-app-title {
-            font-size: 11px;
-            font-weight: 700;
+            font-size: 11.5px;
+            font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.6px;
             white-space: nowrap;
-            margin-bottom: 2px;
-            color: #0f172a;
+            color: var(--djki-blue);
         }
+
         .brand-app-sub {
-            font-size: 9px;
-            font-weight: 500;
+            font-size: 9.5px;
+            font-weight: 600;
             white-space: nowrap;
             color: #64748b;
+        }
+
+        .brand-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.3px;
+            line-height: 1.2;
         }
 
         .copyable-text {
             user-select: text !important;
             -webkit-user-select: text !important;
-            -moz-user-select: text !important;
-            -ms-user-select: text !important;
             cursor: text;
         }
 
+        /* Live Clock & User Badge */
+        .header-meta-pill {
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 50px;
+            padding: 4px 14px;
+            color: #ffffff;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-user-pill {
+            background: rgba(0, 0, 0, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 50px;
+            padding: 4px 12px;
+            font-size: 0.82rem;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-user-pill .badge-role {
+            background: var(--djki-yellow);
+            color: var(--djki-blue);
+            font-weight: 800;
+            font-size: 0.7rem;
+            padding: 2px 7px;
+            border-radius: 50px;
+            text-transform: uppercase;
+        }
+
+        /* ================= NAVBAR BUTTONS (ORIGINAL DJKI STYLING) ================= */
         .btn-nav-custom {
             height: 38px;
             padding: 6px 16px;
@@ -96,25 +187,26 @@
             white-space: nowrap;
             line-height: 1;
         }
+
         .btn-nav-white {
             background: transparent;
             color: white !important;
-            border-color: white !important;
+            border: 1.5px solid white !important;
         }
         .btn-nav-white:hover, .btn-nav-white:active {
-            background-color: #FFCD02;
+            background-color: #FFCD02 !important;
             color: #313E5E !important;
             border-color: #FFCD02 !important;
         }
 
         .btn-nav-light {
-            background-color: #f8f9fa;
+            background-color: #ffffff;
             color: #313E5E !important;
-            border-color: #f8f9fa;
+            border: 1.5px solid #ffffff;
         }
         .btn-nav-light:hover,
         .btn-nav-light:active {
-            background-color: #FFCD02;
+            background-color: #FFCD02 !important;
             color: #313E5E !important;
             border-color: #FFCD02 !important;
         }
@@ -124,80 +216,278 @@
             color: white !important;
             border: 1.5px solid #dc3545;
         }
-        .btn-nav-danger:hover { background-color: #bb2d3b; }
-        /* Efek hover kuning seperti tombol navbar, border tetap biru */
-        .btn-hover-kuning { transition: all 0.2s ease-in-out; }
-        .btn-hover-kuning:hover,
-        .btn-hover-kuning:active,
-        .btn-hover-kuning:focus {
-            background-color: #FFCD02 !important;
-            color: #313E5E !important;
-            border-color: #313E5E !important;
+        .btn-nav-danger:hover {
+            background-color: #bb2d3b;
+            border-color: #bb2d3b;
         }
 
-        /* Notifikasi: modal kecil di tengah, bentuk card */
-        .notif-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.45);
+        /* Primary Action Buttons (Cari, Simpan, Tambah) - Warna Biru Elegan & Nyaman */
+        .btn-primary-custom {
+            background-color: #243864;
+            color: #ffffff !important;
+            border: 1px solid #1a294b;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        .btn-primary-custom:hover:not(:disabled) {
+            background-color: #1a294b;
+            border-color: #121d36;
+            color: #ffffff !important;
+        }
+        .btn-primary-custom:disabled {
+            background-color: #94a3b8;
+            border-color: #cbd5e1;
+            cursor: not-allowed;
+            color: #ffffff !important;
+        }
+
+        /* Secondary / Neutral Buttons (Batal, Tutup) */
+        .btn-neutral-custom {
+            background-color: #ffffff;
+            color: #475569 !important;
+            border: 1px solid #cbd5e1;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: background-color 0.18s ease, color 0.18s ease;
+            cursor: pointer;
+        }
+        .btn-neutral-custom:hover {
+            background-color: #f1f5f9;
+            color: #1e293b !important;
+            border-color: #94a3b8;
+        }
+
+        /* ================= TABS ================= */
+        .tab-bar {
+            display: inline-flex;
+            background: #ffffff;
+            padding: 4px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            gap: 4px;
+            margin-bottom: 22px;
+            margin-top: 14px;
+        }
+
+        .tab-item {
+            height: 38px;
+            padding: 0 20px;
+            font-weight: 600;
+            font-size: 13.5px;
+            color: #64748b !important;
+            text-decoration: none !important;
+            border-radius: 7px;
+            border: 1px solid transparent;
+            background: transparent;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .tab-merek:hover {
+            color: var(--djki-blue) !important;
+            background: #fffbeb;
+        }
+
+        .tab-merek.active {
+            color: #1e293b !important;
+            background: var(--djki-yellow);
+            border-color: #eab308;
+            font-weight: 700;
+        }
+
+        .tab-logo:hover {
+            color: var(--djki-blue) !important;
+            background: var(--djki-blue-soft);
+        }
+
+        .tab-logo.active {
+            color: #ffffff !important;
+            background: #243864;
+            border-color: #1a294b;
+            font-weight: 700;
+        }
+
+        /* ================= CARDS & STATS ================= */
+        .modern-card {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .stats-card-modern {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-subtle);
+            padding: 22px 24px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-icon-wrap {
+            width: 52px;
+            height: 52px;
+            border-radius: var(--radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 100000;   /* di atas modal edit (99999) dan modal sesi habis */
-            padding: 16px;
-        }
-        .notif-card {
-            background: #fff;
-            border-radius: 16px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-            width: 100%;
-            max-width: 420px;
-            padding: 26px 26px 22px;
-            text-align: center;
-            animation: notif-pop 0.15s ease-out;
-        }
-        @keyframes notif-pop {
-            from { transform: scale(0.94); opacity: 0; }
-            to   { transform: scale(1);    opacity: 1; }
-        }
-        .notif-icon { display: block; font-size: 3.5rem; line-height: 1; margin: 0 auto 12px; }
-        .notif-icon.notif-warning { color: #f59e0b; }
-        .notif-icon.notif-error   { color: #dc3545; }
-        .notif-icon.notif-success { color: #198754; }
-        .notif-title {
-            font-size: 13px; font-weight: 800; letter-spacing: 1.5px;
-            text-transform: uppercase; margin-bottom: 8px;
-        }
-        .notif-success .notif-title { color: #16a34a; }
-        .notif-error   .notif-title { color: #dc2626; }
-        .notif-warning .notif-title { color: #d97706; }
-        .notif-msg {
-            font-size: 17px; font-weight: 600; line-height: 1.45;
-            color: #1f2937; margin-bottom: 20px; word-break: break-word;
-        }
-        /* error: latar merah soft; success/warning tetap putih */
-        .notif-card.notif-error { background: #fdecec; }
-        .notif-card.notif-warning { background: #fff8e1; }   /* warning: kuning soft */
-        .notif-card .notif-btn {
-            border: 0; border-radius: 8px;
-            padding: 9px 32px; font-weight: 600; cursor: pointer;
-            background-color: #6c757d; color: #fff;
-            transition: background-color 0.2s, color 0.2s;
-        }
-        .notif-card .notif-btn:hover {
-            background-color: #313E5E; color: #FECD08;
+            font-size: 24px;
+            flex-shrink: 0;
+            border: 1px solid transparent;
         }
 
-        /* Tombol pilihan di kartu warning: warna card saat normal, biru DJKI saat hover */
-        .notif-card .notif-pilihan {
-            background-color: transparent; color: #313E5E;
-            border: 1.5px solid #313E5E; border-radius: 8px;
-            padding: 9px 16px; font-weight: 600; cursor: pointer;
-            white-space: normal; word-break: break-word;
-            transition: background-color 0.2s, color 0.2s;
+        .stats-info {
+            display: flex;
+            flex-direction: column;
         }
+
+        .stats-label {
+            font-size: 0.76rem;
+            color: #64748b;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+
+        .stats-value {
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: var(--djki-blue);
+            line-height: 1;
+            letter-spacing: -0.5px;
+        }
+
+        /* ================= MODAL NOTIFIKASI & KONFIRMASI (CLEAN FLAT) ================= */
+        .notif-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100000;
+            padding: 20px;
+        }
+
+        .notif-card {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-subtle);
+            width: 100%;
+            max-width: 420px;
+            padding: 28px 24px 22px;
+            text-align: center;
+            position: relative;
+        }
+
+        .notif-icon-circle {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin: 0 auto 16px;
+        }
+
+        .notif-card.notif-success .notif-icon-circle {
+            background-color: #ecfdf5;
+            color: #059669;
+            border: 1px solid #a7f3d0;
+        }
+
+        .notif-card.notif-error .notif-icon-circle {
+            background-color: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        .notif-card.notif-warning .notif-icon-circle {
+            background-color: #fffbeb;
+            color: #d97706;
+            border: 1px solid #fde68a;
+        }
+
+        .notif-title {
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .notif-success .notif-title { color: #059669; }
+        .notif-error   .notif-title { color: #dc2626; }
+        .notif-warning .notif-title { color: #d97706; }
+
+        .notif-msg {
+            font-size: 15.5px;
+            font-weight: 600;
+            line-height: 1.5;
+            color: #334155;
+            margin-bottom: 22px;
+            word-break: break-word;
+        }
+
+        .notif-card .notif-btn {
+            border: 1px solid #1a294b;
+            border-radius: 8px;
+            padding: 9px 34px;
+            font-weight: 600;
+            cursor: pointer;
+            background-color: #243864;
+            color: #ffffff;
+            font-size: 14px;
+            transition: background-color 0.18s ease;
+        }
+
+        .notif-card .notif-btn:hover {
+            background-color: #1a294b;
+            color: #ffffff;
+        }
+
+        .notif-card .notif-pilihan {
+            background-color: #ffffff;
+            color: #243864;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13.5px;
+            white-space: normal;
+            word-break: break-word;
+            transition: all 0.18s ease;
+        }
+
         .notif-card .notif-pilihan:hover {
-            background-color: #313E5E; color: #FECD08;
+            background-color: #f8fafc;
+            border-color: #243864;
+            color: #243864;
+        }
+
+        /* Footer */
+        .footer-custom {
+            margin-top: auto;
+            background: #ffffff;
+            border-top: 1px solid var(--border-subtle);
+            padding: 18px 0;
+            font-size: 0.82rem;
+            color: #64748b;
         }
     </style>
 
@@ -205,32 +495,32 @@
 </head>
 <body>
 
-<nav class="navbar navbar-dark navbar-custom shadow-sm p-3 fixed-top">
-    <div class="container-fluid d-flex justify-content-between align-items-center">
+<nav class="navbar navbar-dark navbar-custom fixed-top">
+    <div class="container-fluid px-3 px-lg-4 d-flex justify-content-between align-items-center">
 
         <div class="d-flex align-items-center gap-3">
             <div class="brand-lockup">
                 <img src="{% static 'logodjki.webp' %}" alt="Logo DJKI">
-                <div class="brand-divider d-none d-lg-block"></div>
-                <div class="brand-app d-none d-lg-flex">
+                <div class="brand-divider d-none d-sm-block"></div>
+                <div class="brand-app d-none d-sm-flex">
                     <span class="brand-app-title">Penelusuran</span>
-                    <span class="brand-app-sub">Fonetik dan Logo</span>
+                    <span class="brand-app-sub">Fonetik &amp; Logo Merek</span>
                 </div>
             </div>
-            <span class="brand-text copyable-text">{% block brand_title %}Penelusuran Merek{% endblock %}</span>
+            <span class="brand-text copyable-text d-none d-md-inline">{% block brand_title %}Penelusuran Merek{% endblock %}</span>
         </div>
 
-        <div class="d-flex flex-column align-items-end">
-            <div class="d-flex align-items-center gap-3 mb-2">
-                <div id="liveClock" class="text-white"
-                    style="font-size: 0.85rem; font-weight: 500; opacity: 0.9; white-space: nowrap;">
-                    Memuat...
+        <div class="d-flex flex-column align-items-end gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <div id="liveClock" class="header-meta-pill d-none d-sm-inline-flex">
+                    <i class="bi bi-clock-history text-warning"></i>
+                    <span>Memuat...</span>
                 </div>
                 {% if user.is_authenticated %}
-                <div class="text-white"
-                    style="font-size: 0.85rem; border-left: 1px solid rgba(255,255,255,0.3);
-                            padding-left: 12px; white-space: nowrap;">
-                    {% if user.is_staff %}Admin{% else %}User{% endif %} : <span class="fw-bold text-warning">{{ user.username }}</span>
+                <div class="header-user-pill">
+                    <i class="bi bi-person-circle"></i>
+                    <span class="fw-bold">{{ user.username }}</span>
+                    <span class="badge-role">{% if user.is_staff %}Admin{% else %}User{% endif %}</span>
                 </div>
                 {% endif %}
             </div>
@@ -238,7 +528,9 @@
             <div class="d-flex align-items-center gap-2">
                 {% block navbar_buttons %}
                     {% if not user.is_authenticated %}
-                    <a href="{% url 'login' %}" class="btn-nav-custom btn-nav-white">Login Admin</a>
+                    <a href="{% url 'login' %}" class="btn-nav-custom btn-nav-white">
+                        <i class="bi bi-box-arrow-in-right"></i> Login Admin
+                    </a>
                     {% endif %}
                 {% endblock %}
             </div>
@@ -246,7 +538,22 @@
     </div>
 </nav>
 
-{% block content %}{% endblock %}
+<main class="flex-grow-1">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer-custom">
+    <div class="container text-center">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+            <div>
+                <strong>Sistem Penelusuran Fonetik &amp; Logo Merek</strong> &bull; Direktorat Jenderal Kekayaan Intelektual
+            </div>
+            <div class="text-muted">
+                DJKI Kemenkumham RI
+            </div>
+        </div>
+    </div>
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -266,36 +573,37 @@
         const mm       = String(local.getMinutes()).padStart(2, '0');
         const ss       = String(local.getSeconds()).padStart(2, '0');
         const el = document.getElementById('liveClock');
-        if (el) el.innerHTML =
-            `${day} ${month} ${date} ${year}` +
-            ` <span style="position:relative;top:-1px;font-weight:300;opacity:0.8;">-</span> ` +
-            `${hh}.${mm}.${ss} (${tz})`;
+        if (el) {
+            el.innerHTML =
+                `<i class="bi bi-clock-history" style="color:var(--djki-yellow);"></i> ` +
+                `<span>${day}, ${date} ${month} ${year} &bull; ${hh}:${mm}:${ss}</span>`;
+        }
     }
     setInterval(updateClock, 1000);
     updateClock();
 </script>
 
 <script>
-    // Ikon Bootstrap Icons: error = pengeras suara, warning = segitiga, success = centang
     const NOTIF_IKON = {
-        error:   'bi-volume-up-fill',
+        error:   'bi-exclamation-octagon-fill',
         warning: 'bi-exclamation-triangle-fill',
         success: 'bi-check-circle-fill',
     };
 
-    // Notifikasi modal kecil di tengah (tipe: 'success' | 'error' | 'warning')
     function tampilkanNotif(tipe, pesan, setelahTutup) {
         if (!['success', 'error', 'warning'].includes(tipe)) tipe = 'error';
-        const judul = { success: 'Berhasil', error: 'Error', warning: 'Peringatan' }[tipe];
+        const judul = { success: 'Berhasil', error: 'Perhatian', warning: 'Peringatan' }[tipe];
         const el = document.createElement('div');
         el.className = 'notif-backdrop';
         el.innerHTML =
             '<div class="notif-card notif-' + tipe + '" role="alertdialog" aria-modal="true">' +
-            '<i class="bi ' + NOTIF_IKON[tipe] + ' notif-icon notif-' + tipe + '"></i>' +
+            '<div class="notif-icon-circle">' +
+            '<i class="bi ' + NOTIF_IKON[tipe] + '"></i>' +
+            '</div>' +
             '<div class="notif-title"></div><div class="notif-msg"></div>' +
             '<button type="button" class="notif-btn">OK</button></div>';
         el.querySelector('.notif-title').textContent = judul;
-        el.querySelector('.notif-msg').textContent = pesan;     // teks biasa, bukan HTML (aman dari XSS)
+        el.querySelector('.notif-msg').textContent = pesan;
         const tutup = () => {
             document.removeEventListener('keydown', onKey);
             el.remove();
@@ -309,7 +617,39 @@
         el.querySelector('.notif-btn').focus();
     }
 
-    // Pintasan untuk respons JSON dari server (status: ok / success / warning / error)
+    // Modal Konfirmasi kustom (menggantikan confirm() browser bawaan yang kaku)
+    function tampilkanKonfirmasi(pesan, onKonfirmasi, judul = 'Konfirmasi Hapus') {
+        const el = document.createElement('div');
+        el.className = 'notif-backdrop';
+        el.innerHTML =
+            '<div class="notif-card notif-warning" role="alertdialog" aria-modal="true">' +
+            '<div class="notif-icon-circle" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca;">' +
+            '<i class="bi bi-trash3-fill"></i>' +
+            '</div>' +
+            '<div class="notif-title" style="color:#dc2626;">' + judul + '</div>' +
+            '<div class="notif-msg">' + pesan + '</div>' +
+            '<div class="d-flex gap-2 justify-content-center">' +
+            '<button type="button" class="btn btn-neutral-custom px-4 py-2 btn-batal">Batal</button>' +
+            '<button type="button" class="btn btn-danger px-4 py-2 btn-konfirmasi" style="background:#dc2626; border-color:#b91c1c; font-weight:600; border-radius:8px;">Hapus</button>' +
+            '</div></div>';
+        
+        const tutup = () => {
+            document.removeEventListener('keydown', onKey);
+            el.remove();
+        };
+        const onKey = (e) => { if (e.key === 'Escape') tutup(); };
+
+        el.querySelector('.btn-batal').addEventListener('click', tutup);
+        el.querySelector('.btn-konfirmasi').addEventListener('click', () => {
+            tutup();
+            if (onKonfirmasi) onKonfirmasi();
+        });
+        el.addEventListener('click', (e) => { if (e.target === el) tutup(); });
+        document.addEventListener('keydown', onKey);
+        document.body.appendChild(el);
+        el.querySelector('.btn-batal').focus();
+    }
+
     function notifDariRespons(data, setelahTutup) {
         const tipe = (data.status === 'ok' || data.status === 'success') ? 'success'
                 : (data.status === 'warning') ? 'warning' : 'error';
@@ -322,20 +662,22 @@
 {% if user.is_authenticated %}
 <div id="session-expired-modal"
     style="display:none; position:fixed; inset:0; z-index:99999;
-            background:rgba(0,0,0,0.55); align-items:center; justify-content:center;">
-    <div style="background:white; border-radius:14px; padding:36px 40px;
-                max-width:400px; width:90%; text-align:center;
-                box-shadow:0 20px 60px rgba(0,0,0,0.25);">
-        <div style="font-size:2.5rem; margin-bottom:12px;">⏰</div>
-        <h5 style="font-weight:800; color:#313E5E; margin-bottom:8px;">Sesi Anda Telah Habis</h5>
-        <p style="color:#6c757d; font-size:0.95rem; margin-bottom:24px;">
-            Silahkan login ulang untuk melanjutkan.
+            background:rgba(15,23,42,0.6); align-items:center; justify-content:center;">
+    <div style="background:white; border-radius:14px; padding:32px 28px;
+                max-width:380px; width:90%; text-align:center; border:1px solid #cbd5e1;">
+        <div style="width:58px; height:58px; border-radius:50%; background:#fee2e2; color:#ef4444;
+                    display:flex; align-items:center; justify-content:center; font-size:28px; margin:0 auto 14px;">
+            <i class="bi bi-clock-history"></i>
+        </div>
+        <h5 style="font-weight:800; color:var(--djki-blue); margin-bottom:8px;">Sesi Anda Telah Berakhir</h5>
+        <p style="color:#64748b; font-size:0.92rem; margin-bottom:22px; line-height:1.5;">
+            Silakan masuk kembali untuk melanjutkan pengelolaan data.
         </p>
         <a href="{% url 'login' %}"
-        style="display:inline-block; background:#313E5E; color:white;
-                font-weight:700; padding:12px 32px; border-radius:8px;
-                text-decoration:none; font-size:0.95rem;">
-            Login Ulang
+        style="display:inline-block; background:#243864; color:white;
+                font-weight:600; padding:10px 30px; border-radius:8px;
+                text-decoration:none; font-size:0.92rem;">
+            Masuk Kembali
         </a>
     </div>
 </div>

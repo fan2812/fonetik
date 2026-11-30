@@ -16,9 +16,8 @@ from . import models as _models
 
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
-from django.contrib.auth import logout, login
+from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.contrib.auth.forms import UserCreationForm
 from django.contrib import messages
 from django.db import transaction
 from django.core.files.storage import default_storage
@@ -581,19 +580,6 @@ def merek_edit_view(request, merek_id):
 # 4. AUTH VIEWS
 # ================================================================
 
-def register(request):
-    if request.method == 'POST':
-        form = UserCreationForm(request.POST)
-        if form.is_valid():
-            user = form.save()
-            login(request, user)
-            messages.success(request, f'Selamat datang, {user.username}!')
-            return redirect('search_view')
-    else:
-        form = UserCreationForm()
-    return render(request, 'penelusuran_fonetik/register.html', {'form': form})
-
-
 def logout_view(request):
     logout(request)
     return redirect('search_view')
@@ -848,8 +834,18 @@ def logo_upload_view(request):
         except Exception as e:
             return JsonResponse({'status': 'error', 'message': f'Gagal: {str(e)}'}, status=500)
 
-    logos = LogoDatabaseEntry.objects.all()
-    return render(request, 'logo_upload.html', {'logos': logos})
+    search_q = request.GET.get('q', '').strip()
+    if search_q:
+        logos = LogoDatabaseEntry.objects.filter(nama_merek__icontains=search_q).order_by('-created_at')
+    else:
+        logos = LogoDatabaseEntry.objects.all().order_by('-created_at')
+
+    total_logos = LogoDatabaseEntry.objects.count()
+    return render(request, 'logo_upload.html', {
+        'logos': logos,
+        'total_logos': total_logos,
+        'search_q': search_q,
+    })
 
 
 @login_required

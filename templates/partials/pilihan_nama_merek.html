@@ -1,21 +1,253 @@
-<div class="small text-muted mb-3">
-    Diketik: <strong>"{{ nama_merek_qry }}"</strong> &nbsp;|&nbsp; Terdeteksi: <strong>"{{ teks_terdeteksi }}"</strong>
+<div class="notif-backdrop" role="presentation" id="ocrMismatchModal">
+    <div class="ocr-mismatch-card" role="alertdialog" aria-modal="true">
+        <!-- Top Yellow Accent Bar -->
+        <div class="ocr-accent-bar"></div>
+
+        <!-- Warning Icon (Concentric Soft Yellow Circles) -->
+        <div class="ocr-icon-outer">
+            <div class="ocr-icon-inner">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+        </div>
+
+        <!-- Title & Subtitle -->
+        <h5 class="ocr-mismatch-title">Nama merek tidak cocok</h5>
+        <p class="ocr-mismatch-desc">Nama yang kamu ketik berbeda dari teks yang terbaca di gambar logo.</p>
+
+        <!-- Comparison Box -->
+        <div class="ocr-compare-box">
+            <div class="d-flex align-items-center justify-content-between">
+                <span class="ocr-label">DIKETIK</span>
+                <span class="ocr-pill-typed">
+                    {{ nama_merek_qry }}
+                </span>
+            </div>
+
+            <div class="ocr-dashed-divider"></div>
+
+            <div class="d-flex align-items-center justify-content-between">
+                <span class="ocr-label">TERDETEKSI OCR</span>
+                <span class="ocr-pill-detected">
+                    {{ teks_terdeteksi }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex flex-column gap-2 mb-3">
+            <form method="POST" enctype="multipart/form-data" class="m-0">
+                {% csrf_token %}
+                <input type="hidden" name="tmp_logo_path" value="{{ tmp_logo_path }}">
+                <input type="hidden" name="nama_merek" value="{{ teks_terdeteksi }}">
+                <input type="hidden" name="abaikan_peringatan" value="1">
+                <button type="submit" class="ocr-btn-action ocr-btn-detected w-100">
+                    <span>Gunakan terdeteksi: <strong>{{ teks_terdeteksi }}</strong></span>
+                </button>
+            </form>
+
+            <form method="POST" enctype="multipart/form-data" class="m-0">
+                {% csrf_token %}
+                <input type="hidden" name="tmp_logo_path" value="{{ tmp_logo_path }}">
+                <input type="hidden" name="nama_merek" value="{{ nama_merek_qry }}">
+                <input type="hidden" name="abaikan_peringatan" value="1">
+                <button type="submit" class="ocr-btn-action ocr-btn-keep w-100">
+                    <span>Tetap cari: <strong>{{ nama_merek_qry }}</strong></span>
+                </button>
+            </form>
+        </div>
+
+        <div class="text-center">
+            <button type="button" class="ocr-btn-cancel" onclick="this.closest('.notif-backdrop').remove()">
+                <span>Batalkan pencarian</span>
+            </button>
+        </div>
+    </div>
 </div>
-<div class="d-flex flex-column gap-2">
-    <form method="POST" enctype="multipart/form-data" class="m-0">
-        {% csrf_token %}
-        <input type="hidden" name="tmp_logo_path" value="{{ tmp_logo_path }}">
-        <input type="hidden" name="nama_merek" value="{{ teks_terdeteksi }}">
-        <input type="hidden" name="abaikan_peringatan" value="1">
-        <button type="submit" class="notif-pilihan w-100">Pakai "{{ teks_terdeteksi }}" (terdeteksi)</button>
-    </form>
-    <form method="POST" enctype="multipart/form-data" class="m-0">
-        {% csrf_token %}
-        <input type="hidden" name="tmp_logo_path" value="{{ tmp_logo_path }}">
-        <input type="hidden" name="nama_merek" value="{{ nama_merek_qry }}">
-        <input type="hidden" name="abaikan_peringatan" value="1">
-        <button type="submit" class="notif-pilihan w-100">Tetap cari pakai "{{ nama_merek_qry }}"</button>
-    </form>
-    <button type="button" class="btn btn-link text-muted"
-            onclick="this.closest('.notif-backdrop').remove()">Batal</button>
-</div>
+
+<style>
+.ocr-mismatch-card {
+    background: #ffffff;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+    width: 100%;
+    max-width: 440px;
+    padding: 32px 28px 24px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: none !important;
+    text-align: center;
+    animation: ocr-pop 0.15s ease-out;
+}
+
+@keyframes ocr-pop {
+    from { transform: scale(0.96); opacity: 0; }
+    to   { transform: scale(1);    opacity: 1; }
+}
+
+.ocr-accent-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: #FFCD02;
+}
+
+.ocr-icon-outer {
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    background: #FEFCE8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+}
+
+.ocr-icon-inner {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #FEF9C3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ocr-icon-inner i {
+    font-size: 26px;
+    color: #D97706;
+    line-height: 1;
+}
+
+.ocr-mismatch-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #1E3A8A;
+    margin-bottom: 6px;
+    letter-spacing: -0.2px;
+}
+
+.ocr-mismatch-desc {
+    font-size: 13.5px;
+    color: #64748B;
+    font-weight: 400;
+    line-height: 1.45;
+    margin-bottom: 20px;
+    padding: 0 4px;
+}
+
+.ocr-compare-box {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    text-align: left;
+}
+
+.ocr-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #475569;
+}
+
+.ocr-dashed-divider {
+    border-bottom: 1px dashed #CBD5E1;
+    margin: 11px 0;
+}
+
+.ocr-pill-typed {
+    background: #EEF2F6;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: 20px;
+    display: inline-block;
+    word-break: break-all;
+}
+
+.ocr-pill-detected {
+    background: #FEF3C7;
+    color: #B45309;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 20px;
+    display: inline-block;
+    word-break: break-all;
+}
+
+.ocr-btn-action {
+    background: #FFFFFF;
+    color: #0F172A;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    box-shadow: none !important;
+}
+
+.ocr-btn-detected:hover {
+    background: #FFCD02;
+    border-color: #eab308;
+    color: #1E293B;
+}
+
+.ocr-btn-keep:hover {
+    background: #2A3B68;
+    border-color: #2A3B68;
+    color: #FFFFFF;
+}
+
+.ocr-btn-cancel {
+    background: #FFFFFF;
+    color: #1E293B;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 7px 18px;
+    font-size: 13.5px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    box-shadow: none !important;
+}
+
+.ocr-btn-cancel:hover {
+    background: #FEE2E2;
+    border-color: #FCA5A5;
+    color: #DC2626;
+}
+</style>
+
+<script>
+(function () {
+    const el = document.getElementById('ocrMismatchModal');
+    if (!el) return;
+    const onKey = (e) => { if (e.key === 'Escape') tutup(); };
+    const tutup = () => { document.removeEventListener('keydown', onKey); el.remove(); };
+    el.addEventListener('click', (e) => { if (e.target === el) tutup(); });
+    document.addEventListener('keydown', onKey);
+
+    el.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', function() {
+            const btn = this.querySelector('button[type="submit"]');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2 text-warning" role="status"></span><span>Menganalisis kemiripan visual...</span>';
+            }
+        });
+    });
+})();
+</script>
