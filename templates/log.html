@@ -1,598 +1,509 @@
 {% extends "base.html" %}
-{% load static %}
 
-{% block title %}Log Database - Penelusuran Merek{% endblock %}
-
-{% block brand_title %}Admin Panel - {% if from_page == 'logo' %}Log Logo{% else %}Log Nama Merek{% endif %}{% endblock %}
-
-{% block navbar_buttons %}
-    {% if from_page == 'logo' %}
-    <a href="{% url 'logo_search' %}" class="btn-nav-custom btn-nav-light">
-        <i class="bi bi-search"></i> Cari Logo
-    </a>
-    <a href="{% url 'logo_upload' %}" class="btn-nav-custom btn-nav-light">
-        <i class="bi bi-image"></i> Update DB Logo
-    </a>
-    {% else %}
-    <a href="{% url 'search_view' %}" class="btn-nav-custom btn-nav-light">
-        <i class="bi bi-soundwave"></i> Cari Merek
-    </a>
-    <a href="{% url 'upload_database' %}" class="btn-nav-custom btn-nav-light">
-        <i class="bi bi-cloud-arrow-up-fill"></i> Update DB Merek
-    </a>
-    {% endif %}
-    <form action="{% url 'logout' %}" method="post" class="d-inline m-0 p-0">
-        {% csrf_token %}
-        <button type="submit" class="btn-nav-custom btn-nav-danger">
-            <i class="bi bi-box-arrow-right"></i> Logout
-        </button>
-    </form>
-{% endblock %}
-
-{% block extra_style %}
-<style>
-    /* Stats Cards */
-    .stats-card-log {
-        border-radius: var(--radius-lg);
-        padding: 22px 26px;
-        color: #ffffff;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border: 1px solid rgba(0, 0, 0, 0.1);
-    }
-
-    .bg-custom-blue {
-        background: linear-gradient(135deg, #2A3B68 0%, #1e2c52 100%);
-    }
-
-    .bg-custom-green {
-        background: linear-gradient(135deg, #059669 0%, #047857 100%);
-    }
-
-    .stats-label-log {
-        font-size: 0.78rem;
-        font-weight: 700;
-        opacity: 0.9;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 2px;
-    }
-
-    .stats-value-log {
-        font-size: 2.2rem;
-        font-weight: 800;
-        line-height: 1;
-        letter-spacing: -0.5px;
-    }
-
-    .stats-icon-log {
-        font-size: 2.5rem;
-        opacity: 0.35;
-    }
-
-    /* Log Card Container */
-    .log-card-modern {
-        background: #ffffff;
-        border-radius: var(--radius-lg);
-        border: 1px solid var(--border-subtle);
-        overflow: hidden;
-        margin-bottom: 26px;
-    }
-
-    .thead-custom-modern th {
-        background-color: #f8fafc;
-        color: #243864;
-        font-weight: 700;
-        font-size: 0.8rem;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        border-bottom: 1.5px solid #e2e8f0;
-        padding: 14px 20px;
-    }
-
-    .table td {
-        vertical-align: middle;
-        padding: 14px 20px;
-        font-size: 0.88rem;
-        border-color: #f1f5f9;
-    }
-
-    .badge-status {
-        padding: 4px 10px;
-        border-radius: 50px;
-        font-weight: 700;
-        font-size: 0.72rem;
-        letter-spacing: 0.5px;
-    }
-
-    .edit-logo-dropzone {
-        border: 2px dashed #cbd5e1;
-        border-radius: 8px;
-        padding: 12px;
-        cursor: pointer;
-        transition: border-color 0.18s ease;
-        min-height: 75px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #f8fafc;
-    }
-
-    .edit-logo-dropzone.dragover {
-        border-color: #243864;
-        background: #f1f5f9;
-    }
-
-    /* Modal Backdrop */
-    .modal-backdrop-custom {
-        display: none;
-        position: fixed;
-        inset: 0;
-        z-index: 99999;
-        background: rgba(15, 23, 42, 0.55);
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-    }
-
-    .modal-box-custom {
-        background: #ffffff;
-        border-radius: var(--radius-lg);
-        padding: 26px 24px;
-        width: 100%;
-        max-width: 400px;
-        border: 1px solid var(--border-subtle);
-    }
-
-    /* Action Buttons in Table */
-    .btn-action-edit {
-        background-color: #f1f5f9;
-        color: #243864;
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        padding: 4px 10px;
-        font-size: 0.85rem;
-        transition: all 0.18s ease;
-    }
-    .btn-action-edit:hover {
-        background-color: #e2e8f0;
-        color: #1a294b;
-        border-color: #94a3b8;
-    }
-
-    .btn-action-delete {
-        background-color: #fef2f2;
-        color: #dc2626;
-        border: 1px solid #fecaca;
-        border-radius: 6px;
-        padding: 4px 10px;
-        font-size: 0.85rem;
-        transition: all 0.18s ease;
-    }
-    .btn-action-delete:hover {
-        background-color: #fee2e2;
-        color: #b91c1c;
-        border-color: #fca5a5;
-    }
-</style>
-{% endblock %}
+{% block title %}Log Database | DJKI{% endblock %}
+{% block page_eyebrow %}ADMINISTRASI & AUDIT{% endblock %}
+{% block page_title %}Log Aktivitas Database{% endblock %}
+{% block page_subtitle %}Pantau perubahan, pengelolaan, dan riwayat pembaruan basis data merek serta logo.{% endblock %}
+{% block nav_log_active %}active{% endblock %}
 
 {% block content %}
-<div class="container py-4 mb-5">
-    <div class="d-flex justify-content-between align-items-end mb-4">
+<form id="csrf-holder" hidden>{% csrf_token %}</form>
+
+<div class="stats-grid three">
+    <article class="stat-card">
+        <div class="stat-icon"><i class="bi bi-database-check"></i></div>
+        <div class="stat-copy">
+            <span class="stat-label">Total Merek</span>
+            <strong class="stat-value" id="statTotalMerek">{{ total_brands|default:0 }}</strong>
+            <span class="stat-footnote">Merek dalam basis data</span>
+        </div>
+    </article>
+    <article class="stat-card stat-gold">
+        <div class="stat-icon"><i class="bi bi-images"></i></div>
+        <div class="stat-copy">
+            <span class="stat-label">Total Logo</span>
+            <strong class="stat-value" id="statTotalLogo">{{ total_logos|default:0 }}</strong>
+            <span class="stat-footnote">Logo yang terindeks</span>
+        </div>
+    </article>
+    <article class="stat-card stat-green">
+        <div class="stat-icon"><i class="bi bi-clock-history"></i></div>
+        <div class="stat-copy">
+            <span class="stat-label">Total Aktivitas Log</span>
+            <strong class="stat-value" id="statTotalLogs">{{ total_logs|default:0 }}</strong>
+            <span class="stat-footnote">Catatan perubahan sistem</span>
+        </div>
+    </article>
+</div>
+
+<!-- KELOLA DATA TERDAFTAR -->
+<section class="panel-card">
+    <div class="panel-card-header">
         <div>
-            <h3 class="fw-bold text-dark mb-1">Riwayat &amp; Pengelolaan Basis Data</h3>
-            <p class="text-muted small mb-0">Catatan aktivitas pembaruan basis data merek dan logo DJKI</p>
+            <h2 class="panel-title"><i class="bi bi-database-gear"></i> Kelola Data Terdaftar</h2>
+            <p class="panel-description">Cari data merek atau logo berdasarkan nama untuk melihat, mengubah, atau menghapus entri.</p>
+        </div>
+        <div class="filter-tabs">
+            <a href="?from=merek{% if merek_query %}&mq={{ merek_query|urlencode }}{% endif %}" class="{% if from_page != 'logo' %}active{% endif %}">
+                <i class="bi bi-soundwave"></i> Merek
+            </a>
+            <a href="?from=logo{% if merek_query %}&mq={{ merek_query|urlencode }}{% endif %}" class="{% if from_page == 'logo' %}active{% endif %}">
+                <i class="bi bi-image"></i> Logo
+            </a>
         </div>
     </div>
 
-    <!-- STATS CARDS -->
-    <div class="row g-3 mb-4">
-        <div class="col-md-6">
-            <div class="stats-card-log bg-custom-blue">
-                <div>
-                    {% if from_page == 'merek' %}
-                    <div class="stats-label-log">Total Merek Terdaftar</div>
-                    <div class="stats-value-log">{{ total_brands|default:0 }}</div>
-                    {% else %}
-                    <div class="stats-label-log">Total Logo Terdaftar</div>
-                    <div class="stats-value-log">{{ total_logos|default:0 }}</div>
-                    {% endif %}
-                </div>
-                <div class="stats-icon-log"><i class="bi bi-database-check"></i></div>
-            </div>
+    <form method="GET" action="{% url 'database_log' %}" class="filter-form">
+        <input type="hidden" name="from" value="{% if from_page == 'logo' %}logo{% else %}merek{% endif %}">
+        <div class="search-input-wrap">
+            <i class="bi bi-search"></i>
+            <input type="text" name="mq" id="logSearchInput" class="search-input" value="{{ merek_query|default:'' }}"
+                   placeholder="Cari nama {% if from_page == 'logo' %}logo{% else %}merek{% endif %}..." autocomplete="off">
+            <button type="button" id="logSearchClear" class="search-clear" aria-label="Hapus pencarian">
+                <i class="bi bi-x-circle-fill"></i>
+            </button>
         </div>
-        <div class="col-md-6">
-            <div class="stats-card-log bg-custom-green">
-                <div>
-                    <div class="stats-label-log">Total Aktivitas Log</div>
-                    <div class="stats-value-log">{{ total_logs|default:0 }}</div>
-                </div>
-                <div class="stats-icon-log"><i class="bi bi-clock-history"></i></div>
-            </div>
-        </div>
-    </div>
+        <button type="submit" class="btn-primary-action"><i class="bi bi-search"></i> Cari</button>
+        {% if merek_query %}
+        <a href="?from={% if from_page == 'logo' %}logo{% else %}merek{% endif %}" class="btn-secondary-action">Reset</a>
+        {% endif %}
+    </form>
 
-    {% if from_page == 'merek' %}
-    <!-- KELOLA MEREK TERDAFTAR -->
-    <div class="log-card-modern mb-4" id="kelola-merek">
-        <div class="p-4 pb-0">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold text-dark mb-0">
-                    <i class="bi bi-list-check me-2" style="color:#243864;"></i>Kelola Merek Terdaftar
-                </h5>
-            </div>
-            <form method="GET" action="{% url 'database_log' %}#kelola-merek" class="mb-3" style="max-width: 420px;">
-                <input type="hidden" name="from" value="merek">
-                <div class="input-group">
-                    <input type="text" name="mq" class="form-control" placeholder="Cari nama merek..." value="{{ merek_query }}" style="border-radius:8px 0 0 8px; border:1.5px solid #cbd5e1;">
-                    <button class="btn btn-primary-custom px-3" type="submit" style="border-radius:0 8px 8px 0;">
-                        <i class="bi bi-search"></i>
-                    </button>
-                </div>
-            </form>
-        </div>
-        <div class="table-responsive">
-            <table class="table table-hover mb-0 align-middle">
-                <thead class="thead-custom-modern">
+    {% if from_page == 'logo' %}
+        {% if merek_query and logos_list %}
+        <div class="table-responsive border rounded-3">
+            <table class="app-table">
+                <thead>
                     <tr>
-                        <th class="ps-4">Nama Merek</th>
-                        <th>Admin Pengunggah</th>
-                        <th>Waktu Ditambahkan</th>
-                        <th class="pe-4 text-end">Aksi</th>
+                        <th style="width:58px;" class="text-center">#</th>
+                        <th style="width:92px;">LOGO</th>
+                        <th>NAMA MEREK</th>
+                        <th style="width:18%;">ADMIN PENGUNGGAH</th>
+                        <th style="width:18%;">WAKTU DITAMBAHKAN</th>
+                        <th class="text-end" style="width:110px;">AKSI</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for logo in logos_list %}
+                    <tr id="log-logo-{{ logo.id }}">
+                        <td class="text-center"><span class="table-rank">{{ forloop.counter }}</span></td>
+                        <td>
+                            {% if logo.logo_file %}
+                            <img id="logo-img-{{ logo.id }}" src="{{ logo.logo_file.url }}" alt="{{ logo.nama_merek }}"
+                                 style="width:52px; height:44px; object-fit:contain; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:4px; cursor:zoom-in;"
+                                 onclick="showZoom(this.src)" title="Klik untuk memperbesar">
+                            {% else %}
+                            <span class="d-inline-flex align-items-center justify-content-center bg-light border rounded-2" style="width:52px; height:44px;"><i class="bi bi-image text-secondary"></i></span>
+                            {% endif %}
+                        </td>
+                        <td><strong class="table-brand-name" id="logo-nama-{{ logo.id }}">{{ logo.nama_merek }}</strong></td>
+                        <td>
+                            <span class="d-inline-flex align-items-center gap-2 text-secondary fw-medium">
+                                <i class="bi bi-person-circle text-primary"></i>
+                                {{ logo.uploaded_by.username|default:"System" }}
+                            </span>
+                        </td>
+                        <td><span class="table-muted fw-semibold">{{ logo.created_at|date:"d M Y • H:i" }}</span></td>
+                        <td class="text-end">
+                            <span class="row-actions">
+                                <button type="button" class="icon-action" onclick="openEditLogo({{ logo.id }}, document.getElementById('logo-nama-{{ logo.id }}').textContent)" title="Ubah nama / gambar logo"><i class="bi bi-pencil"></i></button>
+                                <button type="button" class="icon-action danger" onclick="deleteLogoFromLog({{ logo.id }}, document.getElementById('logo-nama-{{ logo.id }}').textContent)" title="Hapus logo"><i class="bi bi-trash"></i></button>
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% elif merek_query %}
+        <div class="empty-state compact">
+            <div class="empty-state-icon"><i class="bi bi-search"></i></div>
+            <strong>Logo tidak ditemukan</strong>
+            <p>Tidak ada data logo yang cocok dengan kata kunci “{{ merek_query }}”.</p>
+        </div>
+        {% else %}
+        <div class="empty-state compact">
+            <div class="empty-state-icon"><i class="bi bi-image"></i></div>
+            <strong>Cari logo terdaftar</strong>
+            <p>Ketik nama merek pada kolom di atas untuk mencari, mengubah, atau menghapus data logo.</p>
+        </div>
+        {% endif %}
+
+        {% if merek_query and merek_tanpa_logo %}
+        <div class="mt-4 pt-3 border-top">
+            <h3 class="panel-title mb-2" style="font-size:14.5px;"><i class="bi bi-info-circle"></i> Merek Tanpa Logo</h3>
+            <p class="panel-description mb-3">Nama merek berikut ditemukan pada basis data fonetik, tetapi belum memiliki entri logo.</p>
+            <div class="d-flex flex-wrap gap-2">
+                {% for merek in merek_tanpa_logo %}<span class="code-chip">{{ merek.nama_merek }}</span>{% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    {% else %}
+        {% if merek_query and merek_list %}
+        <div class="table-responsive border rounded-3">
+            <table class="app-table">
+                <thead>
+                    <tr>
+                        <th style="width:58px;" class="text-center">#</th>
+                        <th>NAMA MEREK</th>
+                        <th style="width:20%;">ADMIN PENGUNGGAH</th>
+                        <th style="width:20%;">WAKTU DITAMBAHKAN</th>
+                        <th class="text-end" style="width:110px;">AKSI</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for merek in merek_list %}
-                    <tr id="merek-row-{{ merek.id }}">
-                        <td class="ps-4 fw-bold text-dark" id="merek-nama-{{ merek.id }}">{{ merek.nama_merek }}</td>
-                        <td class="text-muted"><i class="bi bi-person me-1"></i>{{ merek.uploaded_by.username|default:"-" }}</td>
-                        <td class="text-muted">{{ merek.created_at|date:"d M Y H:i" }}</td>
-                        <td class="pe-4 text-end">
-                            <button class="btn btn-action-edit me-1"
-                                    onclick="openEditMerek({{ merek.id }}, '{{ merek.nama_merek }}')"
-                                    aria-label="Edit merek {{ merek.nama_merek }}" title="Ubah nama merek">
-                                <i class="bi bi-pencil"></i>
-                            </button>
-                            <button class="btn btn-action-delete"
-                                    onclick="deleteMerek({{ merek.id }}, '{{ merek.nama_merek }}')"
-                                    aria-label="Hapus merek {{ merek.nama_merek }}" title="Hapus merek">
-                                <i class="bi bi-trash"></i>
-                            </button>
+                    <tr id="log-merek-{{ merek.id }}">
+                        <td class="text-center"><span class="table-rank">{{ forloop.counter }}</span></td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded-2 bg-light border text-primary" style="width:30px;height:30px;font-size:14px;">
+                                    <i class="bi bi-soundwave"></i>
+                                </span>
+                                <strong class="table-brand-name" id="merek-nama-{{ merek.id }}">{{ merek.nama_merek }}</strong>
+                            </div>
                         </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="4" class="text-center py-4 text-muted">
-                            <i class="bi bi-search me-1"></i>
-                            {% if merek_query %}Tidak ada merek yang cocok dengan pencarian "<strong>{{ merek_query }}</strong>".
-                            {% else %}Ketik nama merek di atas untuk mencari dan mengelola data.{% endif %}
+                        <td>
+                            <span class="d-inline-flex align-items-center gap-2 text-secondary fw-medium">
+                                <i class="bi bi-person-circle text-primary"></i>
+                                {{ merek.uploaded_by.username|default:"System" }}
+                            </span>
+                        </td>
+                        <td><span class="table-muted fw-semibold">{{ merek.created_at|date:"d M Y • H:i" }}</span></td>
+                        <td class="text-end">
+                            <span class="row-actions">
+                                <button type="button" class="icon-action" onclick="openEditMerek({{ merek.id }}, document.getElementById('merek-nama-{{ merek.id }}').textContent)" title="Ubah nama merek"><i class="bi bi-pencil"></i></button>
+                                <button type="button" class="icon-action danger" onclick="deleteMerek({{ merek.id }}, document.getElementById('merek-nama-{{ merek.id }}').textContent)" title="Hapus merek"><i class="bi bi-trash"></i></button>
+                            </span>
                         </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-    </div>
-
-    <!-- MODAL EDIT MEREK -->
-    <div id="editModal" class="modal-backdrop-custom">
-        <div class="modal-box-custom">
-            <h6 class="fw-bold mb-3" style="color:#243864;">
-                <i class="bi bi-pencil-square me-2"></i>Edit Nama Merek
-            </h6>
-            <label class="form-label small fw-bold text-muted mb-1">Nama Merek Baru</label>
-            <input type="text" id="editMerekInput" class="form-control mb-4" style="border-radius:8px; border:1.5px solid #cbd5e1; font-weight:600; text-transform:uppercase;">
-            <input type="hidden" id="editMerekId">
-            <div class="d-flex gap-2 justify-content-end">
-                <button type="button" class="btn btn-neutral-custom px-3 py-2 btn-sm" onclick="closeEditMerek()">Batal</button>
-                <button type="button" class="btn btn-primary-custom px-4 py-2 btn-sm" id="btnSimpanMerek" onclick="submitEditMerek()">Simpan Perubahan</button>
-            </div>
+        {% elif merek_query %}
+        <div class="empty-state compact">
+            <div class="empty-state-icon"><i class="bi bi-search"></i></div>
+            <strong>Merek tidak ditemukan</strong>
+            <p>Tidak ada merek yang cocok dengan kata kunci “{{ merek_query }}”.</p>
         </div>
-    </div>
+        {% else %}
+        <div class="empty-state compact">
+            <div class="empty-state-icon"><i class="bi bi-soundwave"></i></div>
+            <strong>Cari merek terdaftar</strong>
+            <p>Ketik nama merek pada kolom di atas untuk melihat data dan mengelola entri basis data.</p>
+        </div>
+        {% endif %}
     {% endif %}
+</section>
 
-    {% if from_page == 'logo' %}
-    <!-- KELOLA LOGO TERDAFTAR -->
-    <div class="log-card-modern mb-4" id="kelola-logo">
-        <div class="p-4 pb-0">
-            <h5 class="fw-bold text-dark mb-3">
-                <i class="bi bi-images me-2" style="color:#243864;"></i>Kelola Logo Terdaftar
-            </h5>
-            <form method="GET" action="{% url 'database_log' %}#kelola-logo" class="mb-3" style="max-width: 420px;">
-                <input type="hidden" name="from" value="logo">
-                <div class="input-group">
-                    <input type="text" name="mq" class="form-control" placeholder="Cari nama merek logo..." value="{{ merek_query }}" style="border-radius:8px 0 0 8px; border:1.5px solid #cbd5e1;">
-                    <button class="btn btn-primary-custom px-3" type="submit" style="border-radius:0 8px 8px 0;">
-                        <i class="bi bi-search"></i>
-                    </button>
-                </div>
-            </form>
+<!-- RIWAYAT LOG AKTIVITAS -->
+<section class="panel-card table-panel">
+    <div class="table-panel-header">
+        <div>
+            <h2 class="table-panel-title"><i class="bi bi-journal-text"></i> Riwayat Log Aktivitas Perubahan</h2>
+            <p class="table-panel-subtitle">Riwayat pembaruan database yang dilakukan administrator dan sistem.</p>
         </div>
-        <div class="table-responsive">
-            <table class="table table-hover mb-0 align-middle">
-                <thead class="thead-custom-modern">
-                    <tr>
-                        <th class="ps-4" style="width:75px;">Logo</th>
-                        <th>Nama Merek</th>
-                        <th>Admin Pengunggah</th>
-                        <th>Waktu Ditambahkan</th>
-                        <th class="pe-4 text-end">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody id="logo-tbody">
-                    {% for logo in logos_list %}
-                    <tr id="logo-row-{{ logo.id }}">
-                        <td class="ps-4">
-                            {% if logo.logo_file %}
-                            <div style="width:46px; height:46px; border-radius:6px; background:#f8fafc; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center; padding:3px;">
-                                <img id="logo-img-{{ logo.id }}" src="{{ logo.logo_file.url }}" style="max-width:100%; max-height:100%; object-fit:contain;">
-                            </div>
-                            {% endif %}
-                        </td>
-                        <td id="logo-nama-{{ logo.id }}" class="fw-bold text-dark">{{ logo.nama_merek }}</td>
-                        <td class="text-muted"><i class="bi bi-person me-1"></i>{{ logo.uploaded_by.username|default:"-" }}</td>
-                        <td class="text-muted">{{ logo.created_at|date:"d M Y H:i" }}</td>
-                        <td class="pe-4 text-end">
-                            <button class="btn btn-action-edit me-1"
-                                    onclick="openEditLogo({{ logo.id }}, '{{ logo.nama_merek }}')"
-                                    aria-label="Edit logo {{ logo.nama_merek }}" title="Ubah logo/nama">
-                                <i class="bi bi-pencil"></i>
-                            </button>
-                            <button class="btn btn-action-delete"
-                                    onclick="deleteLogo({{ logo.id }}, '{{ logo.nama_merek }}')"
-                                    aria-label="Hapus logo {{ logo.nama_merek }}" title="Hapus logo">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                    {% for merek in merek_tanpa_logo %}
-                    <tr>
-                        <td class="ps-4">
-                            <div style="width:46px; height:46px; border-radius:6px; background:#f8fafc; border:1px dashed #cbd5e1; display:flex; align-items:center; justify-content:center; color:#94a3b8;">
-                                <i class="bi bi-image"></i>
-                            </div>
-                        </td>
-                        <td class="fw-bold text-dark">
-                            {{ merek.nama_merek }}
-                            <span class="badge bg-warning-subtle text-warning border ms-1" style="font-size:0.7rem;">Belum ada logo</span>
-                        </td>
-                        <td class="text-muted"><i class="bi bi-person me-1"></i>{{ merek.uploaded_by.username|default:"-" }}</td>
-                        <td class="text-muted">{{ merek.created_at|date:"d M Y H:i" }}</td>
-                        <td class="pe-4 text-end">
-                            <a href="{% url 'logo_upload' %}?nama={{ merek.nama_merek|urlencode }}" class="btn btn-sm btn-outline-success" style="border-radius:6px;">
-                                <i class="bi bi-cloud-arrow-up"></i> Upload Logo
-                            </a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                    {% if not logos_list and not merek_tanpa_logo %}
-                    <tr>
-                        <td colspan="5" class="text-center py-4 text-muted">
-                            <i class="bi bi-search me-1"></i>
-                            {% if merek_query %}Tidak ada logo yang cocok dengan pencarian "<strong>{{ merek_query }}</strong>".
-                            {% else %}Ketik nama merek di atas untuk mencari dan mengelola data logo.{% endif %}
-                        </td>
-                    </tr>
-                    {% endif %}
-                </tbody>
-            </table>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="filter-tabs" id="logStatusFilter" role="group" aria-label="Filter status log">
+                <a href="#" data-filter="all" class="active">Semua</a>
+                <a href="#" data-filter="success">Success</a>
+                <a href="#" data-filter="deleted">Deleted</a>
+                <a href="#" data-filter="failed">Failed</a>
+            </div>
+            <span class="pill-label" id="logCountBadge">{{ total_logs|default:0 }} AKTIVITAS</span>
         </div>
     </div>
+    <div class="table-responsive">
+        <table class="app-table">
+            <thead>
+                <tr>
+                    <th style="width:15%;">WAKTU</th>
+                    <th style="width:14%;">ADMIN</th>
+                    <th style="width:20%;">SUMBER / FILE</th>
+                    <th style="width:13%;">STATUS</th>
+                    <th style="width:38%;">CATATAN</th>
+                </tr>
+            </thead>
+            <tbody id="log-tbody">
+                {% for log in logs %}
+                <tr data-status="{{ log.status }}">
+                    <td>
+                        <strong class="table-brand-name d-block">{{ log.timestamp|date:"d M Y" }}</strong>
+                        <span class="table-muted">{{ log.timestamp|date:"H:i:s" }} WIB</span>
+                    </td>
+                    <td>
+                        <span class="d-inline-flex align-items-center gap-2 fw-semibold">
+                            <i class="bi bi-person-circle text-primary"></i>
+                            {{ log.admin_user.username|default:"System" }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="code-chip">{{ log.filename }}</span>
+                        <div class="table-muted mt-1">{{ log.fileformat|upper }}</div>
+                    </td>
+                    <td>
+                        {% if log.status == 'success' %}
+                            <span class="status-badge status-success"><i class="bi bi-check-circle-fill"></i> SUCCESS</span>
+                        {% elif log.status == 'warning' %}
+                            <span class="status-badge status-warning"><i class="bi bi-exclamation-triangle-fill"></i> WARNING</span>
+                        {% elif log.status == 'deleted' %}
+                            <span class="status-badge status-deleted"><i class="bi bi-trash-fill"></i> DELETED</span>
+                        {% else %}
+                            <span class="status-badge status-failed"><i class="bi bi-exclamation-circle-fill"></i> {{ log.status|upper }}</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="text-secondary">{{ log.notes|default:"-" }}</span></td>
+                </tr>
+                {% empty %}
+                <tr id="log-empty-row">
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <div class="empty-state-icon"><i class="bi bi-inbox"></i></div>
+                            <strong>Belum ada riwayat aktivitas</strong>
+                            <p>Catatan perubahan database akan tampil di sini.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
 
-    <!-- MODAL EDIT LOGO -->
-    <div id="editLogoModal" class="modal-backdrop-custom">
-        <div class="modal-box-custom">
-            <h6 class="fw-bold mb-3" style="color:#243864;">
-                <i class="bi bi-pencil-square me-2"></i>Edit Logo Terdaftar
-            </h6>
-            <label class="form-label small fw-bold text-muted mb-1">Nama Merek</label>
-            <input type="text" id="editLogoInput" class="form-control mb-3" style="border-radius:8px; border:1.5px solid #cbd5e1; font-weight:600; text-transform:uppercase;">
-            
-            <label class="form-label small fw-bold text-muted mb-1">Ganti Berkas Logo</label>
-            <div id="editLogoDropzone" class="edit-logo-dropzone mb-4">
-                <input type="file" id="editLogoFile" class="d-none" accept=".png,.jpg,.jpeg,.gif,.webp">
-                <input type="hidden" id="editLogoUrl">
-                <div id="editDropzoneContent" class="text-center text-muted small">
-                    <i class="bi bi-cloud-arrow-up-fill fs-5" style="color:#243864;"></i><br>
-                    Klik, seret &amp; lepas, atau tempel gambar baru
+<!-- MODAL EDIT NAMA MEREK -->
+<div class="app-edit-modal" id="editMerekModal" role="dialog" aria-modal="true" aria-labelledby="editMerekTitle">
+    <div class="app-edit-card">
+        <h3 id="editMerekTitle"><i class="bi bi-pencil-square text-primary"></i> Edit Nama Merek</h3>
+        <div class="mb-3">
+            <label class="form-label" for="editMerekInput">Nama Merek Baru</label>
+            <input type="text" id="editMerekInput" class="form-control" maxlength="255" placeholder="Masukkan nama merek...">
+        </div>
+        <input type="hidden" id="editMerekId">
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <button type="button" class="btn-secondary-action" onclick="closeEditMerek()">Batal</button>
+            <button type="button" class="btn-primary-action" id="btnSimpanMerek" onclick="submitEditMerek()">Simpan Perubahan</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDIT LOGO -->
+<div class="app-edit-modal" id="editLogoModal" role="dialog" aria-modal="true" aria-labelledby="editLogoTitle">
+    <div class="app-edit-card">
+        <h3 id="editLogoTitle"><i class="bi bi-pencil-square text-primary"></i> Edit Data Logo</h3>
+        <div class="mb-3">
+            <label class="form-label" for="editLogoInput">Nama Merek</label>
+            <input type="text" id="editLogoInput" class="form-control" maxlength="255" placeholder="Masukkan nama merek...">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Ganti Gambar Logo <span class="text-muted fw-normal">(opsional)</span></label>
+            <input type="file" id="editLogoFile" accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.tif,.tiff" hidden>
+            <input type="hidden" id="editLogoUrl">
+            <div class="drop-zone" id="editLogoDropzone" style="min-height: 120px; padding: 14px;">
+                <div id="editDropzoneContent">
+                    <i class="bi bi-cloud-arrow-up fs-4 text-primary d-block mb-1"></i>
+                    <span class="small">Klik, seret &amp; lepas, atau tempel gambar baru</span>
                 </div>
                 <div id="editDropzonePreview" style="display:none;" class="text-center w-100">
-                    <img id="editDropzonePreviewImg" src="" style="max-height:48px; max-width:100%; object-fit:contain;">
+                    <img id="editDropzonePreviewImg" src="" alt="Preview" style="max-height:64px; max-width:100%; object-fit:contain;">
                     <div id="editDropzonePreviewName" class="small text-muted mt-1 text-truncate"></div>
-                    <button type="button" id="editDropzoneClear" class="btn btn-sm btn-outline-danger mt-1 py-0 px-2" style="font-size:0.75rem;">
-                        <i class="bi bi-x"></i> Batal ganti
+                    <button type="button" id="editDropzoneClear" class="btn btn-sm btn-outline-danger mt-2 py-0 px-2" style="font-size:12px;">
+                        <i class="bi bi-x"></i> Batal ganti gambar
                     </button>
                 </div>
             </div>
-            <input type="hidden" id="editLogoId">
-            <div class="d-flex gap-2 justify-content-end">
-                <button type="button" class="btn btn-neutral-custom px-3 py-2 btn-sm" onclick="closeEditLogo()">Batal</button>
-                <button type="button" class="btn btn-primary-custom px-4 py-2 btn-sm" id="btnSimpanLogo" onclick="submitEditLogo()">Simpan Perubahan</button>
-            </div>
+        </div>
+        <input type="hidden" id="editLogoId">
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <button type="button" class="btn-secondary-action" onclick="closeEditLogo()">Batal</button>
+            <button type="button" class="btn-primary-action" id="btnSimpanLogo" onclick="submitEditLogo()">Simpan Perubahan</button>
         </div>
     </div>
-    {% endif %}
+</div>
 
-    <!-- RIWAYAT AKTIVITAS TABLE -->
-    <div class="log-card-modern">
-        <div class="p-4 pb-3 border-bottom">
-            <h5 class="fw-bold text-dark mb-0">
-                <i class="bi bi-journal-text me-2" style="color:#243864;"></i>Riwayat Log Aktivitas Perubahan
-            </h5>
-        </div>
-        <div class="table-responsive">
-            <table class="table table-hover mb-0 align-middle">
-                <thead class="thead-custom-modern">
-                    <tr>
-                        <th class="ps-4">WAKTU</th>
-                        <th>ADMIN</th>
-                        <th>SUMBER / FILE</th>
-                        <th>STATUS</th>
-                        <th class="pe-4">CATATAN</th>
-                    </tr>
-                </thead>
-                <tbody id="log-tbody">
-                    {% for log in logs %}
-                    <tr>
-                        <td class="ps-4 fw-bold text-dark">
-                            {{ log.timestamp|date:"d M Y" }}<br>
-                            <small class="fw-normal text-muted">{{ log.timestamp|date:"H:i:s" }}</small>
-                        </td>
-                        <td>
-                            <div class="d-flex align-items-center">
-                                <i class="bi bi-person-circle me-2 text-primary"></i>
-                                <span class="fw-semibold">{{ log.admin_user.username|default:"System" }}</span>
-                            </div>
-                        </td>
-                        <td><code class="px-2 py-1 rounded bg-light text-dark fw-bold border">{{ log.filename }}</code></td>
-                        <td>
-                            {% if log.status == 'success' %}
-                                <span class="badge bg-success-subtle text-success badge-status border border-success-subtle">SUCCESS</span>
-                            {% elif log.status == 'warning' %}
-                                <span class="badge bg-warning-subtle text-warning badge-status border border-warning-subtle">WARNING</span>
-                            {% elif log.status == 'deleted' %}
-                                <span class="badge bg-danger-subtle text-danger badge-status border border-danger-subtle">DELETED</span>
-                            {% else %}
-                                <span class="badge bg-danger-subtle text-danger badge-status border border-danger-subtle">FAILED</span>
-                            {% endif %}
-                        </td>
-                        <td class="pe-4">
-                            <span class="text-secondary small">{{ log.notes|default:"-" }}</span>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="5" class="text-center py-5">
-                            <div class="text-muted">
-                                <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
-                                Belum ada riwayat aktivitas.
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
+<!-- MODAL ZOOM GAMBAR -->
+<div class="app-zoom-modal" id="zoomModal" onclick="this.classList.remove('is-visible')">
+    <img id="zoomImg" src="" alt="Preview Logo">
 </div>
 {% endblock %}
 
 {% block extra_script %}
 <script>
-function tambahBarisLog(data) {
+(function () {
+    const input = document.getElementById('logSearchInput');
+    const clearBtn = document.getElementById('logSearchClear');
+    if (input && clearBtn) {
+        const update = () => { clearBtn.style.display = input.value.length ? 'block' : 'none'; };
+        input.addEventListener('input', update);
+        clearBtn.addEventListener('click', () => { input.value = ''; update(); input.focus(); });
+        update();
+    }
+
+    // Filter status log tabel riwayat
+    const filterGroup = document.getElementById('logStatusFilter');
     const tbody = document.getElementById('log-tbody');
-    if (!tbody) return;
+    if (filterGroup && tbody) {
+        filterGroup.addEventListener('click', function (e) {
+            const link = e.target.closest('a[data-filter]');
+            if (!link) return;
+            e.preventDefault();
+            const mode = link.dataset.filter;
+            filterGroup.querySelectorAll('a').forEach(a => a.classList.toggle('active', a === link));
+            tbody.querySelectorAll('tr[data-status]').forEach(row => {
+                const status = row.dataset.status;
+                if (mode === 'all') row.style.display = '';
+                else if (mode === 'failed') row.style.display = (status !== 'success' && status !== 'deleted') ? '' : 'none';
+                else row.style.display = (status === mode) ? '' : 'none';
+            });
+        });
+    }
+})();
 
-    const emptyRow = tbody.querySelector('td[colspan="5"]');
-    if (emptyRow) emptyRow.closest('tr').remove();
+function showZoom(url) {
+    const modal = document.getElementById('zoomModal');
+    const img = document.getElementById('zoomImg');
+    if (modal && img) {
+        img.src = url;
+        modal.classList.add('is-visible');
+    }
+}
 
-    const newRow = document.createElement('tr');
-    const statusBadge = data.log_status === 'deleted'
-        ? '<span class="badge bg-danger-subtle text-danger badge-status border border-danger-subtle">DELETED</span>'
+function getLogCsrf() {
+    const token = document.querySelector('#csrf-holder input[name="csrfmiddlewaretoken"]');
+    return token ? token.value : '';
+}
+
+function appendLogRow(data) {
+    const tbody = document.getElementById('log-tbody');
+    if (!tbody || !data.log_time) return;
+    const emptyRow = document.getElementById('log-empty-row');
+    if (emptyRow) emptyRow.remove();
+
+    const tr = document.createElement('tr');
+    tr.dataset.status = data.log_status || 'success';
+    const badgeHtml = data.log_status === 'deleted'
+        ? '<span class="status-badge status-deleted"><i class="bi bi-trash-fill"></i> DELETED</span>'
         : data.log_status === 'warning'
-        ? '<span class="badge bg-warning-subtle text-warning badge-status border border-warning-subtle">WARNING</span>'
-        : '<span class="badge bg-success-subtle text-success badge-status border border-success-subtle">SUCCESS</span>';
-    newRow.innerHTML = `
-        <td class="ps-4 fw-bold text-dark">
-            ${data.log_time}<br>
-            <small class="fw-normal text-muted">${data.log_time_detail}</small>
+        ? '<span class="status-badge status-warning"><i class="bi bi-exclamation-triangle-fill"></i> WARNING</span>'
+        : data.log_status === 'success'
+        ? '<span class="status-badge status-success"><i class="bi bi-check-circle-fill"></i> SUCCESS</span>'
+        : `<span class="status-badge status-failed"><i class="bi bi-exclamation-circle-fill"></i> ${(data.log_status || 'FAILED').toUpperCase()}</span>`;
+
+    tr.innerHTML = `
+        <td>
+            <strong class="table-brand-name d-block">${data.log_time}</strong>
+            <span class="table-muted">${data.log_time_detail || ''} WIB</span>
         </td>
         <td>
-            <div class="d-flex align-items-center">
-                <i class="bi bi-person-circle me-2 text-primary"></i>
-                <span class="fw-semibold">${data.log_admin}</span>
-            </div>
+            <span class="d-inline-flex align-items-center gap-2 fw-semibold">
+                <i class="bi bi-person-circle text-primary"></i>
+                ${data.log_admin || 'Admin'}
+            </span>
         </td>
-        <td><code class="px-2 py-1 rounded bg-light text-dark fw-bold border">${data.log_filename}</code></td>
-        <td>${statusBadge}</td>
-        <td class="pe-4"><span class="text-secondary small">${data.log_notes}</span></td>
+        <td>
+            <span class="code-chip">${data.log_filename || 'Manual'}</span>
+            <div class="table-muted mt-1">MANUAL</div>
+        </td>
+        <td>${badgeHtml}</td>
+        <td><span class="text-secondary">${data.log_notes || '-'}</span></td>
     `;
-    tbody.prepend(newRow);
+    tbody.prepend(tr);
 
-    const totalLogEl = document.querySelector('.bg-custom-green .stats-value-log');
-    if (totalLogEl) totalLogEl.textContent = parseInt(totalLogEl.textContent || '0') + 1;
+    const logCountEl = document.getElementById('statTotalLogs');
+    const logBadgeEl = document.getElementById('logCountBadge');
+    if (logCountEl) {
+        const next = (parseInt(logCountEl.textContent, 10) || 0) + 1;
+        logCountEl.textContent = String(next);
+        if (logBadgeEl) logBadgeEl.textContent = `${next} AKTIVITAS`;
+    }
+}
+
+async function postLogAction(url, body) {
+    const response = await fetch(url, {
+        method: 'POST',
+        body: body || new FormData(),
+        credentials: 'same-origin',
+        headers: { 'X-CSRFToken': getLogCsrf() }
+    });
+    const data = await response.json();
+    if (!response.ok || !['ok', 'success', 'warning'].includes(data.status)) {
+        throw new Error(data.message || 'Permintaan gagal.');
+    }
+    return data;
 }
 
 // ===== MEREK =====
 function openEditMerek(id, nama) {
     document.getElementById('editMerekId').value = id;
-    document.getElementById('editMerekInput').value = nama;
-    document.getElementById('editModal').style.display = 'flex';
+    document.getElementById('editMerekInput').value = nama.trim();
+    document.getElementById('editMerekModal').classList.add('is-visible');
+    setTimeout(() => document.getElementById('editMerekInput').focus(), 60);
 }
 function closeEditMerek() {
-    document.getElementById('editModal').style.display = 'none';
+    document.getElementById('editMerekModal').classList.remove('is-visible');
 }
 async function submitEditMerek() {
     const id = document.getElementById('editMerekId').value;
     const namaBaru = document.getElementById('editMerekInput').value.trim();
     if (!namaBaru) {
-        tampilkanNotif('warning', 'Nama merek tidak boleh kosong.');
+        window.showAppToast('Nama merek tidak boleh kosong.', 'error');
         return;
     }
     const btn = document.getElementById('btnSimpanMerek');
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...';
-
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Menyimpan...';
     const fd = new FormData();
     fd.append('nama_merek', namaBaru);
     try {
-        const res = await fetch(`/merek/edit/${id}/`, {
-            method: 'POST',
-            headers: { 'X-CSRFToken': '{{ csrf_token }}' },
-            body: fd
-        });
-        const data = await res.json();
-        if (data.status === 'ok') {
-            document.getElementById('merek-nama-' + id).textContent = data.nama_baru;
+        const data = await postLogAction(`/merek/edit/${id}/`, fd);
+        if (data.status === 'warning') {
             closeEditMerek();
-            if (data.log_time) tambahBarisLog(data);
-            // NOTIFIKASI BERHASIL RUBAH NAMA MEREK
-            tampilkanNotif('success', data.message || `Nama merek berhasil diperbarui menjadi "${data.nama_baru}".`);
-        } else {
-            notifDariRespons(data);
+            window.showAppToast(data.message || 'Tidak ada perubahan.', 'success');
+            return;
         }
-    } catch(err) {
-        tampilkanNotif('error', 'Gagal menghubungi server.');
+        const nameEl = document.getElementById(`merek-nama-${id}`);
+        if (nameEl && data.nama_baru) nameEl.textContent = data.nama_baru;
+        appendLogRow(data);
+        closeEditMerek();
+        window.showAppToast(data.message || `Nama merek berhasil diubah menjadi "${data.nama_baru}".`, 'success');
+    } catch (error) {
+        window.showAppToast(error.message || 'Gagal memperbarui merek.', 'error');
     } finally {
         btn.disabled = false;
-        btn.innerHTML = 'Simpan Perubahan';
+        btn.textContent = 'Simpan Perubahan';
     }
 }
 
-function deleteMerek(id, nama) {
-    tampilkanKonfirmasi(`Apakah Anda yakin ingin menghapus merek <strong>"${nama}"</strong> dari basis data? Tindakan ini tidak dapat dibatalkan.`, async () => {
-        try {
-            const res = await fetch(`/merek/delete/${id}/`, {
-                method: 'POST',
-                headers: { 'X-CSRFToken': '{{ csrf_token }}' }
-            });
-            const data = await res.json();
-            if (data.status === 'ok') {
-                const row = document.getElementById('merek-row-' + id);
-                if (row) row.remove();
-                if (data.log_time) tambahBarisLog(data);
-                // NOTIFIKASI BERHASIL HAPUS MEREK
-                tampilkanNotif('success', data.message || `Merek "${nama}" berhasil dihapus.`);
-            } else {
-                notifDariRespons(data);
-            }
-        } catch(err) {
-            tampilkanNotif('error', 'Gagal menghapus merek.');
-        }
-    }, 'Konfirmasi Hapus Merek');
+async function deleteMerek(id, name) {
+    const cleanName = (name || '').trim();
+    const approved = await window.confirmAppAction({
+        title: 'Hapus merek dari database?',
+        message: `Merek "${cleanName}" akan dihapus secara permanen dari basis data. Tindakan ini tidak dapat dibatalkan.`,
+        confirmText: 'Ya, hapus merek',
+        danger: true
+    });
+    if (!approved) return;
+    try {
+        const data = await postLogAction(`/merek/delete/${id}/`);
+        const row = document.getElementById(`log-merek-${id}`);
+        if (row) row.remove();
+        const totalEl = document.getElementById('statTotalMerek');
+        if (totalEl) totalEl.textContent = String(Math.max(0, (parseInt(totalEl.textContent, 10) || 0) - 1));
+        appendLogRow(data);
+        window.showAppToast(data.message || `Merek "${cleanName}" berhasil dihapus.`, 'success');
+    } catch (error) {
+        window.showAppToast(error.message || 'Merek gagal dihapus.', 'error');
+    }
 }
 
 // ===== LOGO =====
-const editLogoFile      = document.getElementById('editLogoFile');
-const editLogoUrl       = document.getElementById('editLogoUrl');
-const editDropzone      = document.getElementById('editLogoDropzone');
+const editLogoFile = document.getElementById('editLogoFile');
+const editLogoUrl = document.getElementById('editLogoUrl');
+const editDropzone = document.getElementById('editLogoDropzone');
 const editDropzoneContent = document.getElementById('editDropzoneContent');
 const editDropzonePreview = document.getElementById('editDropzonePreview');
-const editPreviewImg    = document.getElementById('editDropzonePreviewImg');
-const editPreviewName   = document.getElementById('editDropzonePreviewName');
+const editPreviewImg = document.getElementById('editDropzonePreviewImg');
+const editPreviewName = document.getElementById('editDropzonePreviewName');
 
 function showEditFilePreview(file) {
     const reader = new FileReader();
@@ -604,70 +515,56 @@ function showEditFilePreview(file) {
     };
     reader.readAsDataURL(file);
 }
-
 function showEditUrlPreview(url) {
     editPreviewImg.src = url;
     editPreviewName.textContent = url;
     editDropzoneContent.style.display = 'none';
     editDropzonePreview.style.display = 'block';
 }
-
 function clearEditDropzone() {
     if (editLogoFile) editLogoFile.value = '';
-    if (editLogoUrl) editLogoUrl.value  = '';
+    if (editLogoUrl) editLogoUrl.value = '';
     if (editDropzoneContent) editDropzoneContent.style.display = 'block';
     if (editDropzonePreview) editDropzonePreview.style.display = 'none';
 }
 
 if (editDropzone) {
-    editDropzone.addEventListener('click', (e) => {
+    editDropzone.addEventListener('click', e => {
         if (e.target.closest('#editDropzoneClear')) return;
         editLogoFile.click();
     });
     const clearBtn = document.getElementById('editDropzoneClear');
     if (clearBtn) {
-        clearBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            clearEditDropzone();
-        });
+        clearBtn.addEventListener('click', e => { e.stopPropagation(); clearEditDropzone(); });
     }
     editLogoFile.addEventListener('change', () => {
-        if (editLogoFile.files[0]) {
-            editLogoUrl.value = '';
-            showEditFilePreview(editLogoFile.files[0]);
-        }
+        if (editLogoFile.files[0]) { editLogoUrl.value = ''; showEditFilePreview(editLogoFile.files[0]); }
     });
-    ['dragover', 'dragleave', 'drop'].forEach(evt => {
-        editDropzone.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); });
-    });
+    ['dragover', 'dragleave', 'drop'].forEach(evt => editDropzone.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); }));
     editDropzone.addEventListener('dragover', () => editDropzone.classList.add('dragover'));
     editDropzone.addEventListener('dragleave', () => editDropzone.classList.remove('dragover'));
-    editDropzone.addEventListener('drop', (e) => {
+    editDropzone.addEventListener('drop', e => {
         editDropzone.classList.remove('dragover');
         const file = e.dataTransfer.files[0];
         if (file) {
-            const dt = new DataTransfer();
-            dt.items.add(file);
-            editLogoFile.files = dt.files;
-            editLogoUrl.value  = '';
+            const dt = new DataTransfer(); dt.items.add(file);
+            editLogoFile.files = dt.files; editLogoUrl.value = '';
             showEditFilePreview(file);
         }
     });
 }
 
-document.addEventListener('paste', function(e) {
+document.addEventListener('paste', function (e) {
     const modal = document.getElementById('editLogoModal');
-    if (!modal || modal.style.display !== 'flex') return;
+    if (!modal || !modal.classList.contains('is-visible')) return;
     const items = e.clipboardData?.items;
     if (items) {
         for (const item of items) {
             if (item.type.indexOf('image') !== -1) {
                 e.preventDefault();
                 const file = item.getAsFile();
-                const dt = new DataTransfer();
-                dt.items.add(file);
-                editLogoFile.files = dt.files;
-                editLogoUrl.value  = '';
+                const dt = new DataTransfer(); dt.items.add(file);
+                editLogoFile.files = dt.files; editLogoUrl.value = '';
                 showEditFilePreview(file);
                 return;
             }
@@ -675,7 +572,7 @@ document.addEventListener('paste', function(e) {
     }
     const pastedText = e.clipboardData?.getData('text')?.trim();
     if (pastedText && /^https?:\/\/.+\.(png|jpe?g|gif|webp|tiff?)/i.test(pastedText)) {
-        editLogoUrl.value  = pastedText;
+        editLogoUrl.value = pastedText;
         editLogoFile.value = '';
         showEditUrlPreview(pastedText);
     }
@@ -683,80 +580,83 @@ document.addEventListener('paste', function(e) {
 
 function openEditLogo(id, nama) {
     document.getElementById('editLogoId').value = id;
-    document.getElementById('editLogoInput').value = nama;
+    document.getElementById('editLogoInput').value = nama.trim();
     clearEditDropzone();
-    document.getElementById('editLogoModal').style.display = 'flex';
+    document.getElementById('editLogoModal').classList.add('is-visible');
+    setTimeout(() => document.getElementById('editLogoInput').focus(), 60);
 }
 function closeEditLogo() {
-    document.getElementById('editLogoModal').style.display = 'none';
+    document.getElementById('editLogoModal').classList.remove('is-visible');
 }
 async function submitEditLogo() {
     const id = document.getElementById('editLogoId').value;
     const namaBaru = document.getElementById('editLogoInput').value.trim();
     if (!namaBaru) {
-        tampilkanNotif('warning', 'Nama merek tidak boleh kosong.');
+        window.showAppToast('Nama merek tidak boleh kosong.', 'error');
         return;
     }
     const btn = document.getElementById('btnSimpanLogo');
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...';
-
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Menyimpan...';
     const fd = new FormData();
     fd.append('nama_merek', namaBaru);
-    if (editLogoFile && editLogoFile.files[0]) {
-        fd.append('logo', editLogoFile.files[0]);
-    } else if (editLogoUrl && editLogoUrl.value) {
-        fd.append('logo_url', editLogoUrl.value);
-    }
+    if (editLogoFile && editLogoFile.files[0]) fd.append('logo', editLogoFile.files[0]);
+    else if (editLogoUrl && editLogoUrl.value) fd.append('logo_url', editLogoUrl.value);
     try {
-        const res = await fetch(`/logo/edit/${id}/`, {
-            method: 'POST',
-            headers: { 'X-CSRFToken': '{{ csrf_token }}' },
-            body: fd
-        });
-        const data = await res.json();
-        if (data.status === 'ok') {
-            document.getElementById('logo-nama-' + id).textContent = data.nama_baru;
-            if (data.logo_url) {
-                const imgEl = document.getElementById('logo-img-' + id);
-                if (imgEl) imgEl.src = data.logo_url;
-            }
+        const data = await postLogAction(`/logo/edit/${id}/`, fd);
+        if (data.status === 'warning') {
             closeEditLogo();
-            if (data.log_time) tambahBarisLog(data);
-            // NOTIFIKASI BERHASIL RUBAH LOGO
-            tampilkanNotif('success', data.message || `Logo "${data.nama_baru}" berhasil diperbarui.`);
-        } else {
-            notifDariRespons(data);
+            window.showAppToast(data.message || 'Tidak ada perubahan.', 'success');
+            return;
         }
-    } catch(err) {
-        tampilkanNotif('error', 'Gagal menghubungi server.');
+        const nameEl = document.getElementById(`logo-nama-${id}`);
+        if (nameEl && data.nama_baru) nameEl.textContent = data.nama_baru;
+        if (data.logo_url) {
+            const imgEl = document.getElementById(`logo-img-${id}`);
+            if (imgEl) imgEl.src = data.logo_url;
+        }
+        appendLogRow(data);
+        closeEditLogo();
+        window.showAppToast(data.message || `Logo "${data.nama_baru}" berhasil diperbarui.`, 'success');
+    } catch (error) {
+        window.showAppToast(error.message || 'Gagal memperbarui logo.', 'error');
     } finally {
         btn.disabled = false;
-        btn.innerHTML = 'Simpan Perubahan';
+        btn.textContent = 'Simpan Perubahan';
     }
 }
 
-function deleteLogo(id, nama) {
-    tampilkanKonfirmasi(`Apakah Anda yakin ingin menghapus logo <strong>"${nama}"</strong> dari basis data? Tindakan ini tidak dapat dibatalkan.`, async () => {
-        try {
-            const res = await fetch(`/logo/delete/${id}/`, {
-                method: 'POST',
-                headers: { 'X-CSRFToken': '{{ csrf_token }}' }
-            });
-            const data = await res.json();
-            if (data.status === 'ok') {
-                const row = document.getElementById('logo-row-' + id);
-                if (row) row.remove();
-                if (data.log_time) tambahBarisLog(data);
-                // NOTIFIKASI BERHASIL HAPUS LOGO
-                tampilkanNotif('success', data.message || `Logo "${nama}" berhasil dihapus.`);
-            } else {
-                notifDariRespons(data);
-            }
-        } catch(err) {
-            tampilkanNotif('error', 'Gagal menghapus logo.');
-        }
-    }, 'Konfirmasi Hapus Logo');
+async function deleteLogoFromLog(id, name) {
+    const cleanName = (name || '').trim();
+    const approved = await window.confirmAppAction({
+        title: 'Hapus logo dari database?',
+        message: `Logo "${cleanName}" akan dihapus secara permanen dari basis data. Tindakan ini tidak dapat dibatalkan.`,
+        confirmText: 'Ya, hapus logo',
+        danger: true
+    });
+    if (!approved) return;
+    try {
+        const data = await postLogAction(`/logo/delete/${id}/`);
+        const row = document.getElementById(`log-logo-${id}`);
+        if (row) row.remove();
+        const totalEl = document.getElementById('statTotalLogo');
+        if (totalEl) totalEl.textContent = String(Math.max(0, (parseInt(totalEl.textContent, 10) || 0) - 1));
+        appendLogRow(data);
+        window.showAppToast(data.message || `Logo "${cleanName}" berhasil dihapus.`, 'success');
+    } catch (error) {
+        window.showAppToast(error.message || 'Logo gagal dihapus.', 'error');
+    }
 }
+
+// Close edit modals on backdrop click or Escape
+document.getElementById('editMerekModal')?.addEventListener('click', e => { if (e.target.id === 'editMerekModal') closeEditMerek(); });
+document.getElementById('editLogoModal')?.addEventListener('click', e => { if (e.target.id === 'editLogoModal') closeEditLogo(); });
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        closeEditMerek();
+        closeEditLogo();
+        document.getElementById('zoomModal')?.classList.remove('is-visible');
+    }
+});
 </script>
 {% endblock %}

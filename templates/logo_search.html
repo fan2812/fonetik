@@ -1,704 +1,373 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Penelusuran Logo - Penelusuran Merek{% endblock %}
-
-{% block brand_title %}{% if user.is_staff %}Admin Panel - {% endif %}Penelusuran Logo{% endblock %}
-
-{% block navbar_buttons %}
-    {% if user.is_authenticated %}
-        {% if user.is_staff %}
-        <a href="{% url 'logo_upload' %}" class="btn-nav-custom btn-nav-light">
-            <i class="bi bi-image"></i> Update DB Logo
-        </a>
-        <a href="{% url 'database_log' %}?from=logo" class="btn-nav-custom btn-nav-light">
-            <i class="bi bi-journal-text"></i> Log Database
-        </a>
-        {% endif %}
-        <form action="{% url 'logout' %}" method="post" class="d-inline m-0 p-0">
-            {% csrf_token %}
-            <button type="submit" class="btn-nav-custom btn-nav-danger">
-                <i class="bi bi-box-arrow-right"></i> Logout
-            </button>
-        </form>
-    {% else %}
-        <a href="{% url 'login' %}" class="btn-nav-custom btn-nav-white">
-            <i class="bi bi-box-arrow-in-right"></i> Login Admin
-        </a>
-    {% endif %}
-{% endblock %}
-
-{% block extra_style %}
-<style>
-    /* Upload Card */
-    .upload-card-hero {
-        background: #ffffff;
-        border-radius: var(--radius-lg);
-        border: 1px solid var(--border-subtle);
-        overflow: hidden;
-        margin-bottom: 24px;
-        position: relative;
-    }
-
-    .upload-card-hero::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: var(--djki-gradient);
-    }
-
-    .upload-zone {
-        border: 2px dashed #cbd5e1;
-        border-radius: var(--radius-md);
-        padding: 30px 20px;
-        text-align: center;
-        background: #f8fafc;
-        cursor: pointer;
-        transition: background-color 0.18s ease, border-color 0.18s ease;
-        margin: 22px 26px 0 26px;
-        position: relative;
-    }
-
-    .upload-zone:hover {
-        background: #f1f5f9;
-        border-color: #243864;
-    }
-
-    .upload-zone.dragover {
-        background: var(--djki-blue-soft);
-        border-color: #243864;
-    }
-
-    .format-pill {
-        display: inline-block;
-        background: #e2e8f0;
-        color: #475569;
-        font-size: 0.72rem;
-        font-weight: 700;
-        padding: 3px 8px;
-        border-radius: 4px;
-        margin: 2px;
-        text-transform: uppercase;
-    }
-
-    .preview-box {
-        background: repeating-conic-gradient(#f1f5f9 0% 25%, #ffffff 0% 50%) 50% / 14px 14px;
-        border: 1px solid var(--border-subtle);
-        border-radius: 10px;
-        padding: 10px;
-        display: inline-block;
-    }
-
-    /* Tombol Cari Kemiripan: Warna yang Enak & Bersih */
-    .btn-cari {
-        background-color: #243864;
-        color: #ffffff !important;
-        font-weight: 600;
-        font-size: 0.95rem;
-        padding: 0 32px;
-        border: 1px solid #1a294b;
-        border-radius: 8px;
-        height: 46px;
-        white-space: nowrap;
-        transition: background-color 0.18s ease, border-color 0.18s ease;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .btn-cari:hover:not(:disabled) {
-        background-color: #1a294b;
-        border-color: #121d36;
-        color: #ffffff !important;
-    }
-
-    .btn-cari:disabled:not(.is-loading) {
-        background-color: #cbd5e1;
-        border-color: #cbd5e1;
-        color: #64748b !important;
-        cursor: not-allowed;
-        opacity: 0.85;
-    }
-
-    .btn-cari.is-loading {
-        background-color: #243864 !important;
-        border-color: #1a294b !important;
-        color: #ffffff !important;
-        cursor: wait !important;
-        opacity: 1 !important;
-        pointer-events: none;
-    }
-
-    .upload-action-row {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 18px 26px 22px 26px;
-        gap: 16px;
-    }
-
-    /* Stats Accents */
-    .stats-card-logo-total {
-        border-left: 4px solid #243864;
-    }
-    .stats-card-logo-total .stats-icon-wrap {
-        background: #f1f5f9;
-        color: #243864;
-        border-color: #e2e8f0;
-    }
-
-    .stats-card-logo-found {
-        border-left: 4px solid #dc2626;
-    }
-    .stats-card-logo-found .stats-icon-wrap {
-        background: #fef2f2;
-        color: #dc2626;
-        border-color: #fecaca;
-    }
-    .stats-card-logo-found .stats-value {
-        color: #dc2626;
-    }
-
-    /* Result Cards */
-    .logo-result-card {
-        background: #ffffff;
-        border-radius: var(--radius-md);
-        border: 1px solid var(--border-subtle);
-        overflow: hidden;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        transition: border-color 0.18s ease;
-    }
-
-    .logo-result-card:hover {
-        border-color: #94a3b8;
-    }
-
-    .logo-img-wrap {
-        background: repeating-conic-gradient(#f8fafc 0% 25%, #ffffff 0% 50%) 50% / 14px 14px;
-        padding: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        height: 150px;
-        position: relative;
-        border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .logo-img-wrap img {
-        max-height: 115px;
-        max-width: 100%;
-        object-fit: contain;
-    }
-
-    .logo-card-body {
-        padding: 14px;
-        text-align: center;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: space-between;
-        flex-grow: 1;
-        gap: 6px;
-    }
-
-    .logo-card-name {
-        font-weight: 700;
-        color: #1e293b;
-        font-size: 0.86rem;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 100%;
-    }
-
-    .score-badge {
-        padding: 5px 12px;
-        border-radius: 50px;
-        font-weight: 700;
-        font-size: 0.82rem;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        min-width: 74px;
-        justify-content: center;
-    }
-
-    /* Warna merah untuk kemiripan logo */
-    .high-match, .score-badge-match {
-        background-color: #fee2e2 !important;
-        color: #dc2626 !important;
-        border: 1px solid #fca5a5 !important;
-        font-weight: 800;
-    }
-
-    .mid-match {
-        background-color: #fef3c7;
-        color: #b45309;
-        border: 1px solid #fde68a;
-    }
-
-    .low-match {
-        background-color: #fee2e2;
-        color: #dc2626;
-        border: 1px solid #fca5a5;
-        font-weight: 800;
-    }
-
-    #merekSuggestions {
-        border-radius: 8px;
-        overflow: hidden;
-        border: 1px solid #cbd5e1;
-    }
-
-    #merekSuggestions .list-group-item {
-        padding: 9px 12px;
-        font-size: 0.88rem;
-        font-weight: 600;
-        color: #1e293b;
-        border-left: none;
-        border-right: none;
-    }
-
-    #merekSuggestions .list-group-item:hover {
-        background-color: #f1f5f9;
-        color: #243864;
-    }
-
-    /* Zoom Modal */
-    #zoomModal {
-        display: none;
-        position: fixed;
-        inset: 0;
-        z-index: 99999;
-        background: rgba(15, 23, 42, 0.75);
-        align-items: center;
-        justify-content: center;
-        cursor: zoom-out;
-        padding: 20px;
-    }
-
-    #zoomModal img {
-        max-width: 85vw;
-        max-height: 85vh;
-        border-radius: 10px;
-        background: #ffffff;
-        padding: 10px;
-        border: 1px solid #cbd5e1;
-    }
-</style>
-{% endblock %}
+{% block title %}Penelusuran Logo | DJKI{% endblock %}
+{% block page_eyebrow %}ANALISIS VISUAL{% endblock %}
+{% block page_title %}Penelusuran Logo{% endblock %}
+{% block page_subtitle %}Temukan logo merek yang memiliki kemiripan visual dengan gambar yang diunggah.{% endblock %}
+{% block nav_logo_active %}active{% endblock %}
 
 {% block content %}
-<div class="container mb-5">
-
-    <!-- TAB BAR: MEREK / LOGO -->
-    <div class="d-flex justify-content-start">
-        <div class="tab-bar">
-            <a href="{% url 'search_view' %}" class="tab-item tab-merek">
-                <i class="bi bi-soundwave"></i> Penelusuran Merek
-            </a>
-            <a href="{% url 'logo_search' %}" class="tab-item tab-logo active">
-                <i class="bi bi-image"></i> Penelusuran Logo
-            </a>
+<section class="panel-card">
+    <div class="panel-card-header">
+        <div>
+            <h2 class="panel-title"><i class="bi bi-cloud-arrow-up"></i> Unggah Gambar Logo</h2>
+            <p class="panel-description">Pilih gambar, tempel (Ctrl+V), atau masukkan URL gambar lalu jalankan analisis kemiripan visual.</p>
         </div>
+        <span class="pill-label"><i class="bi bi-cpu"></i> Analisis ResNet50</span>
     </div>
 
-    <!-- UPLOAD CARD -->
-    <div class="upload-card-hero">
-        <form method="POST" enctype="multipart/form-data" id="logoForm">
-            {% csrf_token %}
-
-            <div class="upload-zone" id="dropZone" onclick="document.getElementById('logoInput').click()">
-
-                <div id="drop-placeholder" {% if query_logo %}style="display:none;"{% endif %}>
-                    <div style="width:56px; height:56px; border-radius:50%; background:#f1f5f9; color:#243864; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; font-size:26px; border:1px solid #e2e8f0;">
-                        <i class="bi bi-cloud-arrow-up-fill"></i>
-                    </div>
-                    <h6 class="fw-bold mb-1" style="color:#1e293b;">Unggah Gambar Logo</h6>
-                    <p class="text-muted small mb-2">Klik area ini, seret &amp; lepas berkas, atau tempel (Ctrl+V) langsung</p>
-                    <div>
-                        <span class="format-pill">PNG</span>
-                        <span class="format-pill">JPG</span>
-                        <span class="format-pill">WEBP</span>
-                        <span class="format-pill">GIF</span>
-                        <span class="format-pill">TIF</span>
-                    </div>
-                </div>
-
-                <div id="preview-wrap" {% if query_logo %}style="display:block;"{% else %}style="display:none;"{% endif %}>
-                    <div class="preview-box">
-                        <img id="preview-img"
-                            src="{% if query_logo %}{{ query_logo }}{% endif %}"
-                            alt="Preview"
-                            style="max-height:110px; max-width:240px; object-fit:contain;">
-                    </div>
-                    <p id="preview-name" class="fw-bold text-dark small mt-2 mb-1">
-                        {% if query_logo %}Logo Terpilih{% endif %}
-                    </p>
-                    <span class="badge bg-light text-secondary border small">
-                        <i class="bi bi-arrow-repeat me-1"></i>Klik area untuk mengganti logo
-                    </span>
-                </div>
-
-                <input type="file" id="logoInput" name="logo"
-                    accept=".png,.jpg,.jpeg,.gif,.bmp,.webp,.tif,.tiff"
-                    style="display:none;">
-                <input type="hidden" id="logoUrlInput" name="logo_url">
-                <input type="hidden" id="tmpLogoPathInput" name="tmp_logo_path" value="{{ tmp_logo_path|default:'' }}">
-            </div>
-
-            <div class="mx-auto mt-4 px-3" style="max-width:440px;">
-                <label class="form-label small fw-bold text-secondary mb-1" for="namaMerekInput">
-                    Nama Merek <span class="fw-normal text-muted">(Opsional untuk verifikasi OCR)</span>
-                </label>
+    <form method="POST" enctype="multipart/form-data" id="logoForm">
+        {% csrf_token %}
+        <input type="hidden" name="tmp_logo_path" id="tmpLogoPath" value="{{ tmp_logo_path|default:'' }}">
+        <div class="upload-layout">
+            <div>
                 <div class="position-relative">
-                    <input type="text" id="namaMerekInput" name="nama_merek" class="form-control"
-                        placeholder="Contoh: AQUA, INDOMIE..." autocomplete="off"
-                        style="border-radius:8px; padding:10px 14px; border:1.5px solid #cbd5e1;"
-                        value="{{ nama_merek_qry|default:'' }}">
-                    <div id="merekSuggestions" class="list-group position-absolute w-100"
-                        style="z-index:1000; display:none; max-height:200px; overflow-y:auto; top:100%; margin-top:4px;"></div>
+                    <label class="form-label" for="namaMerekInput">Nama Merek <span class="text-muted fw-normal">(opsional untuk verifikasi OCR)</span></label>
+                    <input type="text" name="nama_merek" id="namaMerekInput" class="form-control"
+                           placeholder="Contoh: AQUA, INDOMIE..." value="{{ nama_merek_qry|default:'' }}" autocomplete="off">
+                    <div id="merekSuggestions" class="autocomplete-list" style="display:none;"></div>
                 </div>
+                <span class="form-hint">Nama merek membantu sistem memeriksa kecocokan teks yang terbaca pada logo.</span>
 
                 <div class="form-check mt-3">
-                    <input class="form-check-input" type="checkbox" name="validasi_ocr"
-                        id="validasiOcrCheckbox" value="1" checked>
-                    <label class="form-check-label small text-secondary" for="validasiOcrCheckbox">
+                    <input class="form-check-input" type="checkbox" name="validasi_ocr" value="1" id="validasiOcr" checked>
+                    <label class="form-check-label" for="validasiOcr" style="font-size:13px; color:#475569;">
                         Validasi teks pada logo menggunakan OCR
                     </label>
                 </div>
-            </div>
-
-            <div class="upload-action-row">
-                <button type="submit" class="btn btn-cari" id="searchBtn"
-                        {% if not query_logo %}disabled{% endif %}>
-                    <i class="bi bi-search"></i>
-                    <span>Cari Kemiripan Logo</span>
-                </button>
-            </div>
-        </form>
-    </div>
-
-    {% if error %}
-        {% include 'partials/notif_card.html' with tipe='error' pesan=error %}
-    {% endif %}
-
-    {% if peringatan_nama %}
-        {% include 'partials/pilihan_nama_merek.html' %}
-    {% endif %}
-
-    <!-- STATS CARDS -->
-    <div class="row g-3 mb-4">
-        <div class="col-sm-6">
-            <div class="stats-card-modern stats-card-logo-total">
-                <div class="stats-icon-wrap">
-                    <i class="bi bi-images"></i>
-                </div>
-                <div class="stats-info">
-                    <span class="stats-label">Total Logo Terdaftar</span>
-                    <span class="stats-value">{{ total_logo_db }}</span>
+                <div class="mt-3">
+                    <label class="form-label" for="logoUrlInput">Atau URL Gambar Logo</label>
+                    <input type="url" name="logo_url" id="logoUrlInput" class="form-control" placeholder="https://... (opsional)">
                 </div>
             </div>
-        </div>
-        <div class="col-sm-6">
-            <div class="stats-card-modern stats-card-logo-found">
-                <div class="stats-icon-wrap">
-                    <i class="bi bi-ui-checks-grid"></i>
-                </div>
-                <div class="stats-info">
-                    <span class="stats-label">Kemiripan Ditemukan</span>
-                    <span class="stats-value">{{ kemiripan_ditemukan|default:0 }}</span>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- HASIL RESCUE (NAMA SERUPA SUDAH TERDAFTAR) -->
-    {% if hasil_rescue %}
-    <div class="mb-4">
-        <div class="d-flex align-items-center gap-2 mb-3">
-            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill font-monospace fw-bold border">
-                <i class="bi bi-exclamation-triangle-fill me-1"></i> MEREK SERUPA TERDAFTAR
-            </span>
-            <span class="small text-muted">Ditemukan merek terdaftar yang mirip dengan logo ini</span>
-        </div>
-        <div class="row g-3">
-            {% for item in hasil_rescue %}
-            <div class="col-lg-3 col-md-4 col-sm-6">
-                <div class="logo-result-card">
-                    <div class="logo-img-wrap">
-                        {% if item.logo_url %}
-                        <img src="{{ item.logo_url }}" alt="{{ item.nama_merek }}"
-                            style="cursor:zoom-in;"
-                            onclick="showZoom(this.src)" title="Klik untuk memperbesar">
-                        {% else %}
-                        <i class="bi bi-image" style="font-size:36px; color:#cbd5e1;"></i>
-                        {% endif %}
+            <div>
+                <label class="form-label">Berkas Logo</label>
+                <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Pilih atau jatuhkan gambar logo">
+                    <div id="drop-placeholder" {% if query_logo %}style="display:none;"{% endif %}>
+                        <span class="drop-zone-icon"><i class="bi bi-cloud-arrow-up-fill"></i></span>
+                        <strong>Klik, seret &amp; lepas, atau paste (Ctrl+V)</strong>
+                        <span>Format: PNG, JPG, WEBP, GIF, TIF</span>
                     </div>
-                    <div class="logo-card-body">
-                        <div class="logo-card-name" title="{{ item.nama_merek }}">{{ item.nama_merek }}</div>
-                        <span class="score-badge high-match">
-                            <i class="bi bi-exclamation-circle-fill"></i> {{ item.similarity }}%
-                        </span>
+                    <div id="preview-wrap" {% if query_logo %}style="display:flex;"{% else %}style="display:none;"{% endif %} class="flex-column align-items-center">
+                        <img id="preview-img" src="{% if query_logo %}{{ query_logo }}{% endif %}" alt="Preview logo">
+                        <span id="preview-name" class="preview-caption">{% if query_logo %}Gambar logo yang dipilih{% endif %}</span>
+                        <span class="form-hint">Klik area ini untuk mengganti gambar</span>
                     </div>
+                    <input type="file" id="logoInput" name="logo" accept=".png,.jpg,.jpeg,.gif,.bmp,.webp,.tif,.tiff" hidden>
                 </div>
             </div>
-            {% endfor %}
         </div>
-    </div>
-    {% endif %}
 
-    <!-- HASIL VISUAL -->
-    {% if hasil_visual %}
-    <div class="mb-4">
-        <div class="d-flex align-items-center gap-2 mb-3">
-            <span class="badge text-white px-3 py-2 rounded-pill font-monospace fw-bold" style="background:#243864;">
-                <i class="bi bi-eye-fill me-1"></i> KEMIRIPAN VISUAL
-            </span>
-            <span class="small text-muted">Berdasarkan pencocokan fitur visual deep learning</span>
-        </div>
-        <div class="row g-3">
-            {% for item in hasil_visual %}
-            <div class="col-lg-3 col-md-4 col-sm-6">
-                <div class="logo-result-card">
-                    <div class="logo-img-wrap">
-                        {% if item.logo_url %}
-                        <img src="{{ item.logo_url }}" alt="{{ item.nama_merek }}"
-                            style="cursor:zoom-in;"
-                            onclick="showZoom(this.src)" title="Klik untuk memperbesar">
-                        {% else %}
-                        <i class="bi bi-image" style="font-size:36px; color:#cbd5e1;"></i>
-                        {% endif %}
-                    </div>
-                    <div class="logo-card-body">
-                        <div class="logo-card-name" title="{{ item.nama_merek }}">{{ item.nama_merek }}</div>
-                        <span class="score-badge high-match">
-                            <i class="bi bi-exclamation-circle-fill"></i> {{ item.similarity }}%
-                        </span>
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-    {% endif %}
-
-    <!-- EMPTY STATE -->
-    {% if not hasil_visual and not hasil_rescue and not peringatan_nama %}
-    <div class="modern-card p-5 text-center text-muted">
-        <div style="width:64px; height:64px; border-radius:50%; background:#f1f5f9; display:flex; align-items:center; justify-content:center; margin:0 auto 14px; font-size:28px; color:#94a3b8; border:1px solid #e2e8f0;">
-            {% if query_logo %}
-            <i class="bi bi-shield-check text-success"></i>
-            {% else %}
-            <i class="bi bi-image text-primary"></i>
-            {% endif %}
-        </div>
-        {% if query_logo %}
-            <h6 class="fw-bold text-dark mb-1">Tidak Ditemukan Logo yang Serupa</h6>
-            <p class="small text-muted mb-0">Logo yang diuji tidak memiliki kemiripan signifikan dengan basis data logo yang terdaftar.</p>
-        {% else %}
-            <h6 class="fw-bold text-dark mb-1">Mulai Pemeriksaan Kemiripan Logo</h6>
-            <p class="small text-muted mb-0">Unggah berkas logo pada area di atas untuk memulai analisis kesamaan visual.</p>
+        {% if error %}
+        <div class="alert alert-danger mt-3 mb-0" id="rateLimitAlert"><i class="bi bi-exclamation-triangle-fill me-2"></i><span class="rate-limit-msg">{{ error }}</span></div>
         {% endif %}
-    </div>
+
+        <div class="upload-toolbar">
+            <span class="table-muted">Gunakan gambar logo yang jelas agar akurasi pencocokan optimal.</span>
+            <button type="submit" class="btn-primary-action" id="searchBtn" {% if not query_logo and not tmp_logo_path %}disabled{% endif %}>
+                <i class="bi bi-search"></i>
+                <span>Cari Kemiripan Logo</span>
+            </button>
+        </div>
+    </form>
+</section>
+
+{% if peringatan_nama %}
+    {% include 'partials/pilihan_nama_merek.html' %}
+{% endif %}
+
+<div class="stats-grid">
+    <article class="stat-card">
+        <div class="stat-icon"><i class="bi bi-images"></i></div>
+        <div class="stat-copy">
+            <span class="stat-label">Total Logo Terdaftar</span>
+            <strong class="stat-value">{{ total_logo_db|default:0 }}</strong>
+            <span class="stat-footnote">Jumlah logo yang telah diindeks</span>
+        </div>
+    </article>
+    <article class="stat-card stat-danger">
+        <div class="stat-icon"><i class="bi bi-grid"></i></div>
+        <div class="stat-copy">
+            <span class="stat-label">Kemiripan Ditemukan</span>
+            <strong class="stat-value">{{ kemiripan_ditemukan|default:0 }}</strong>
+            <span class="stat-footnote">Kandidat kemiripan dari analisis visual</span>
+        </div>
+    </article>
+</div>
+
+{% if hasil_rescue or hasil_visual %}
+    {% if hasil_rescue %}
+    <section class="panel-card">
+        <div class="panel-card-header">
+            <div>
+                <h2 class="panel-title"><i class="bi bi-exclamation-triangle text-warning"></i> Merek Serupa Terdaftar</h2>
+                <p class="panel-description">Nama merek memiliki kemiripan fonetik dengan merek yang terdaftar di basis data logo.</p>
+            </div>
+            <span class="pill-label">{{ hasil_rescue|length }} kandidat</span>
+        </div>
+        <div class="logo-results-grid">
+            {% for item in hasil_rescue %}
+            <article class="logo-result-card">
+                <div class="logo-image-box">
+                    {% if item.logo_url %}
+                    <img src="{{ item.logo_url }}" alt="{{ item.nama_merek }}" style="cursor:zoom-in;" onclick="showLogoZoom(this.src)" title="Klik untuk memperbesar">
+                    {% else %}
+                    <i class="bi bi-image fs-2 text-secondary"></i>
+                    {% endif %}
+                </div>
+                <div class="logo-card-content">
+                    <div class="logo-card-name" title="{{ item.nama_merek }}">{{ item.nama_merek }}</div>
+                    <span class="score-badge score-high">
+                        <i class="bi bi-exclamation-circle-fill"></i> {{ item.similarity|floatformat:"-2" }}%
+                    </span>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
     {% endif %}
 
-    <!-- ZOOM MODAL -->
-    <div id="zoomModal" onclick="this.style.display='none'">
-        <div class="position-relative">
-            <button type="button" class="btn btn-sm btn-light position-absolute top-0 end-0 m-2 rounded-circle"
-                    style="width:34px; height:34px; z-index:10; border:1px solid #cbd5e1;">
-                <i class="bi bi-x-lg"></i>
-            </button>
-            <img id="zoomImg" alt="Preview Gambar">
+    {% if hasil_visual %}
+    <section class="panel-card">
+        <div class="panel-card-header">
+            <div>
+                <h2 class="panel-title"><i class="bi bi-eye"></i> Kemiripan Visual</h2>
+                <p class="panel-description">Logo yang lolos ambang kemiripan berdasarkan fitur visual deep learning.</p>
+            </div>
+            <span class="pill-label">{{ hasil_visual|length }} kandidat</span>
         </div>
+        <div class="logo-results-grid">
+            {% for item in hasil_visual %}
+            <article class="logo-result-card">
+                <div class="logo-image-box">
+                    {% if item.logo_url %}
+                    <img src="{{ item.logo_url }}" alt="{{ item.nama_merek }}" style="cursor:zoom-in;" onclick="showLogoZoom(this.src)" title="Klik untuk memperbesar">
+                    {% else %}
+                    <i class="bi bi-image fs-2 text-secondary"></i>
+                    {% endif %}
+                </div>
+                <div class="logo-card-content">
+                    <div class="logo-card-name" title="{{ item.nama_merek }}">{{ item.nama_merek }}</div>
+                    <span class="score-badge score-high">
+                        <i class="bi bi-exclamation-circle-fill"></i> {{ item.similarity|floatformat:"-2" }}%
+                    </span>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+{% elif not peringatan_nama %}
+<section class="panel-card">
+    <div class="empty-state">
+        <div class="empty-state-icon"><i class="bi bi-image"></i></div>
+        <strong>{% if query_logo %}Tidak ada kemiripan logo ditemukan{% else %}Mulai Pemeriksaan Kemiripan Logo{% endif %}</strong>
+        <p>{% if query_logo %}Tidak ditemukan kandidat yang memenuhi ambang kemiripan. Coba gambar lain atau pastikan logo terlihat jelas.{% else %}Unggah gambar logo pada area di atas untuk memulai analisis kesamaan visual.{% endif %}</p>
     </div>
+</section>
+{% endif %}
+
+<!-- Modal Zoom Gambar -->
+<div class="app-zoom-modal" id="logoZoomModal" onclick="this.classList.remove('is-visible')">
+    <img id="logoZoomImg" src="" alt="Preview Logo">
 </div>
 {% endblock %}
 
 {% block extra_script %}
 <script>
-    const logoInput       = document.getElementById('logoInput');
-    const logoUrlInput    = document.getElementById('logoUrlInput');
-    const tmpLogoPathInput = document.getElementById('tmpLogoPathInput');
-    const searchBtn       = document.getElementById('searchBtn');
-    const dropZone        = document.getElementById('dropZone');
-    const previewWrap     = document.getElementById('preview-wrap');
-    const previewImg      = document.getElementById('preview-img');
-    const previewName     = document.getElementById('preview-name');
-    const dropPlaceholder = document.getElementById('drop-placeholder');
-    const spinnerWrap     = document.getElementById('spinner-wrap');
+function showLogoZoom(url) {
+    const modal = document.getElementById('logoZoomModal');
+    const img = document.getElementById('logoZoomImg');
+    if (modal && img) {
+        img.src = url;
+        modal.classList.add('is-visible');
+    }
+}
 
-    function updateSearchButtonState() {
-        if (searchBtn.classList.contains('is-loading')) return;
-        const hasImage = previewWrap.style.display === 'block';
-        searchBtn.disabled = !hasImage;
+(function () {
+    const logoInput = document.getElementById('logoInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const dropZone = document.getElementById('dropZone');
+    const previewWrap = document.getElementById('preview-wrap');
+    const previewImg = document.getElementById('preview-img');
+    const previewName = document.getElementById('preview-name');
+    const dropPlaceholder = document.getElementById('drop-placeholder');
+    const tmpLogoPath = document.getElementById('tmpLogoPath');
+    const logoUrlInput = document.getElementById('logoUrlInput');
+    const logoForm = document.getElementById('logoForm');
+    if (!logoInput || !searchBtn || !dropZone || !logoForm) return;
+
+    function updateButton() {
+        if (searchBtn.dataset.loading === '1') return;
+        const hasStoredImage = !!(tmpLogoPath && tmpLogoPath.value);
+        const hasUrl = !!(logoUrlInput && logoUrlInput.value.trim());
+        const hasPreview = previewWrap.style.display === 'flex';
+        searchBtn.disabled = !(logoInput.files && logoInput.files[0]) && !hasStoredImage && !hasUrl && !hasPreview;
     }
 
     function showPreview(file) {
-        tmpLogoPathInput.value = '';
         const reader = new FileReader();
-        reader.onload = e => {
-            previewImg.src                = e.target.result;
-            previewName.textContent       = file.name;
+        reader.onload = event => {
+            previewImg.src = event.target.result;
+            previewName.textContent = file.name;
             dropPlaceholder.style.display = 'none';
-            previewWrap.style.display     = 'block';
-            updateSearchButtonState();
+            previewWrap.style.display = 'flex';
+            if (tmpLogoPath) tmpLogoPath.value = '';
+            if (logoUrlInput) logoUrlInput.value = '';
+            updateButton();
         };
         reader.readAsDataURL(file);
     }
 
     function showPreviewUrl(url) {
-        tmpLogoPathInput.value = '';
-        previewImg.src                = url;
-        previewName.textContent       = 'Logo dari URL';
+        previewImg.src = url;
+        previewName.textContent = 'Logo dari URL';
         dropPlaceholder.style.display = 'none';
-        previewWrap.style.display     = 'block';
-        updateSearchButtonState();
+        previewWrap.style.display = 'flex';
+        if (tmpLogoPath) tmpLogoPath.value = '';
+        updateButton();
     }
 
-    function showZoom(url) {
-        document.getElementById('zoomImg').src = url;
-        document.getElementById('zoomModal').style.display = 'flex';
-    }
-
-    logoInput.addEventListener('change', function() {
-        if (this.files && this.files[0]) {
-            logoUrlInput.value = '';
-            showPreview(this.files[0]);
+    dropZone.addEventListener('click', event => {
+        if (event.target.closest('input')) return;
+        logoInput.click();
+    });
+    dropZone.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); logoInput.click(); }
+    });
+    logoInput.addEventListener('change', function () {
+        if (this.files && this.files[0]) showPreview(this.files[0]);
+        updateButton();
+    });
+    dropZone.addEventListener('dragover', event => { event.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', event => {
+        event.preventDefault();
+        dropZone.classList.remove('dragover');
+        const file = event.dataTransfer.files[0];
+        if (file) {
+            const transfer = new DataTransfer();
+            transfer.items.add(file);
+            logoInput.files = transfer.files;
+            showPreview(file);
         }
     });
 
-    logoUrlInput.addEventListener('input', function() {
+    if (logoUrlInput) logoUrlInput.addEventListener('input', function () {
         if (this.value.trim()) {
             logoInput.value = '';
             showPreviewUrl(this.value.trim());
+        } else {
+            updateButton();
         }
     });
 
-    dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('dragover'); });
-    dropZone.addEventListener('dragleave', ()  => dropZone.classList.remove('dragover'));
-    dropZone.addEventListener('drop', e => {
-        e.preventDefault(); dropZone.classList.remove('dragover');
-        const file = e.dataTransfer.files[0];
-        if (file) {
-            const dt = new DataTransfer(); dt.items.add(file);
-            logoInput.files = dt.files; showPreview(file);
+    document.addEventListener('paste', function (event) {
+        if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) && document.activeElement !== logoUrlInput) {
+            return;
         }
-    });
-
-    document.addEventListener('paste', function(e) {
-        const items = e.clipboardData?.items;
-        if (!items) return;
-
-        for (const item of items) {
-            if (item.type.indexOf('image') !== -1) {
-                e.preventDefault();
-                const file = item.getAsFile();
-                const dt = new DataTransfer();
-                dt.items.add(file);
-                logoInput.files = dt.files;
-                logoUrlInput.value = '';
-                showPreview(file);
-                return;
+        const items = event.clipboardData?.items;
+        if (items) {
+            for (const item of items) {
+                if (item.type.indexOf('image') !== -1) {
+                    event.preventDefault();
+                    const file = item.getAsFile();
+                    const transfer = new DataTransfer();
+                    transfer.items.add(file);
+                    logoInput.files = transfer.files;
+                    showPreview(file);
+                    return;
+                }
             }
         }
-
-        const pastedText = e.clipboardData?.getData('text')?.trim();
+        const pastedText = event.clipboardData?.getData('text')?.trim();
         if (pastedText && /^https?:\/\/.+\.(png|jpe?g|gif|webp|tiff?)/i.test(pastedText)) {
-            logoUrlInput.value = pastedText;
+            if (logoUrlInput) logoUrlInput.value = pastedText;
             logoInput.value = '';
             showPreviewUrl(pastedText);
         }
     });
 
+    // Autocomplete nama merek
     const namaMerekInput = document.getElementById('namaMerekInput');
     const merekSuggestions = document.getElementById('merekSuggestions');
     let debounceTimer = null;
-
-    namaMerekInput.addEventListener('input', function() {
-        updateSearchButtonState();
-
-        const q = this.value.trim();
-        clearTimeout(debounceTimer);
-
-        if (q.length < 2) {
-            merekSuggestions.style.display = 'none';
-            merekSuggestions.innerHTML = '';
-            return;
-        }
-
-        debounceTimer = setTimeout(() => {
-            fetch(`{% url 'merek_autocomplete' %}?q=${encodeURIComponent(q)}`)
-                .then(res => res.json())
-                .then(data => {
-                    merekSuggestions.innerHTML = '';
-                    if (!data.results || data.results.length === 0) {
-                        merekSuggestions.style.display = 'none';
-                        return;
-                    }
-                    data.results.forEach(nama => {
-                        const item = document.createElement('button');
-                        item.type = 'button';
-                        item.className = 'list-group-item list-group-item-action';
-                        item.textContent = nama;
-                        item.addEventListener('click', () => {
-                            namaMerekInput.value = nama;
+    if (namaMerekInput && merekSuggestions) {
+        namaMerekInput.addEventListener('input', function () {
+            const q = this.value.trim();
+            clearTimeout(debounceTimer);
+            if (q.length < 2) {
+                merekSuggestions.style.display = 'none';
+                merekSuggestions.innerHTML = '';
+                return;
+            }
+            debounceTimer = setTimeout(() => {
+                fetch(`{% url 'merek_autocomplete' %}?q=${encodeURIComponent(q)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        merekSuggestions.innerHTML = '';
+                        if (!data.results || data.results.length === 0) {
                             merekSuggestions.style.display = 'none';
+                            return;
+                        }
+                        data.results.forEach(nama => {
+                            const item = document.createElement('button');
+                            item.type = 'button';
+                            item.className = 'list-group-item';
+                            item.textContent = nama;
+                            item.addEventListener('click', () => {
+                                namaMerekInput.value = nama;
+                                merekSuggestions.style.display = 'none';
+                            });
+                            merekSuggestions.appendChild(item);
                         });
-                        merekSuggestions.appendChild(item);
-                    });
-                    merekSuggestions.style.display = 'block';
-                })
-                .catch(() => { merekSuggestions.style.display = 'none'; });
-        }, 300);
-    });
-
-    document.addEventListener('click', function(e) {
-        if (!namaMerekInput.contains(e.target) && !merekSuggestions.contains(e.target)) {
-            merekSuggestions.style.display = 'none';
-        }
-    });
-
-    document.getElementById('logoForm').addEventListener('submit', function() {
-        searchBtn.disabled = true;
-        searchBtn.classList.add('is-loading');
-        searchBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2 text-warning" role="status" aria-hidden="true"></span><span>Menganalisis kemiripan visual...</span>';
-    });
-
-    function resetSearchButton() {
-        searchBtn.classList.remove('is-loading');
-        searchBtn.innerHTML = '<i class="bi bi-search"></i> <span>Cari Kemiripan Logo</span>';
-        updateSearchButtonState();
+                        merekSuggestions.style.display = 'block';
+                    })
+                    .catch(() => { merekSuggestions.style.display = 'none'; });
+            }, 300);
+        });
+        document.addEventListener('click', function (e) {
+            if (!namaMerekInput.contains(e.target) && !merekSuggestions.contains(e.target)) {
+                merekSuggestions.style.display = 'none';
+            }
+        });
     }
 
-    window.addEventListener('pageshow', function() {
-        resetSearchButton();
+    logoForm.addEventListener('submit', function () {
+        searchBtn.dataset.loading = '1';
+        searchBtn.disabled = true;
+        searchBtn.setAttribute('aria-live', 'polite');
+        searchBtn.innerHTML = '<span class="spinner-border spinner-border-sm text-warning" role="status" aria-hidden="true"></span><span>Menganalisis kemiripan visual...</span>';
     });
+
+    window.addEventListener('pageshow', function () {
+        delete searchBtn.dataset.loading;
+        searchBtn.innerHTML = '<i class="bi bi-search"></i><span>Cari Kemiripan Logo</span>';
+        updateButton();
+    });
+
+    updateButton();
+})();
 </script>
 
 {% if rate_limit_sisa %}
 <script>
-    (function () {
-        const msg = document.querySelector('.notif-card .notif-msg');
-        if (!msg) return;
-        const selesai = Date.now() + {{ rate_limit_sisa }} * 1000;
-        function tulis() {
-            const sisa = Math.max(0, Math.ceil((selesai - Date.now()) / 1000));
-            msg.textContent = sisa > 0
-                ? 'Terlalu banyak pencarian. Coba lagi dalam ' + sisa + ' detik.'
-                : 'Sudah bisa mencari lagi. Silakan coba kembali.';
-            if (sisa <= 0) clearInterval(timer);
-        }
-        const timer = setInterval(tulis, 250);
-        tulis();
-    })();
+(function () {
+    const msg = document.querySelector('#rateLimitAlert .rate-limit-msg');
+    if (!msg) return;
+    const selesai = Date.now() + {{ rate_limit_sisa }} * 1000;
+    function tulis() {
+        const sisa = Math.max(0, Math.ceil((selesai - Date.now()) / 1000));
+        msg.textContent = sisa > 0
+            ? 'Terlalu banyak pencarian. Coba lagi dalam ' + sisa + ' detik.'
+            : 'Sudah bisa mencari lagi. Silakan coba kembali.';
+        if (sisa <= 0) clearInterval(timer);
+    }
+    const timer = setInterval(tulis, 250);
+    tulis();
+})();
 </script>
 {% endif %}
 {% endblock %}

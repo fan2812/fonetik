@@ -1,19 +1,23 @@
 {% extends "base.html" %}
-{% load static %}
+
 {% block title %}Terjadi Kesalahan Server - 500{% endblock %}
+{% block page_eyebrow %}GALAT 500{% endblock %}
+{% block page_title %}Terjadi Kesalahan Server{% endblock %}
+{% block page_subtitle %}Sistem mengalami kendala teknis saat memproses permintaan.{% endblock %}
+
 {% block content %}
-<div class="container text-center py-5">
-    <div style="max-width:500px; margin:40px auto 60px;">
-        <div style="font-size:5.5rem; color:#dc2626; font-weight:900; line-height:1; letter-spacing:-2px; margin-bottom:12px;">
-            5<span style="color:var(--djki-yellow);">0</span>0
+<section class="panel-card text-center py-5">
+    <div style="max-width:480px; margin:20px auto;">
+        <div style="font-size:4.5rem; color:var(--danger); font-weight:800; line-height:1; letter-spacing:-2px; margin-bottom:12px;">
+            5<span style="color:var(--gold-500);">0</span>0
         </div>
-        <h4 class="fw-bold text-dark mb-2">Terjadi Kesalahan pada Server</h4>
-        <p class="text-muted mb-4" style="line-height:1.6;">
+        <h2 class="panel-title justify-content-center mb-2">Terjadi Kesalahan pada Server</h2>
+        <p class="panel-description mb-4">
             Sistem sedang mengalami kendala teknis saat memproses permintaan Anda. Silakan coba kembali beberapa saat lagi.
         </p>
-        <a href="{% url 'search_view' %}" class="btn btn-primary-custom" style="height:44px; padding:0 24px; font-weight:600;">
-            <i class="bi bi-arrow-clockwise me-2"></i> Muat Ulang Beranda
+        <a href="{% url 'search_view' %}" class="btn-primary-action">
+            <i class="bi bi-arrow-clockwise"></i> Muat Ulang Beranda
         </a>
     </div>
-</div>
+</section>
 {% endblock %}

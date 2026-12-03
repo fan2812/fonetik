@@ -56,6 +56,14 @@ def is_admin(user):
 # HELPER FUNCTIONS
 # ================================================================
 
+def _format_similarity_percent(value):
+    """Format skor kemiripan tanpa angka desimal nol yang tidak diperlukan."""
+    try:
+        return f"{float(value):.2f}".rstrip("0").rstrip(".")
+    except (TypeError, ValueError):
+        return str(value)
+
+
 def _is_public_host(hostname):
     """True hanya kalau semua IP dari hostname adalah alamat publik internet."""
     try:
@@ -784,7 +792,7 @@ def logo_upload_view(request):
             duplikat_ketat = [d for d in kemungkinan_duplikat if d['similarity'] >= DUPLICATE_LOGO_THRESHOLD * 100]
 
             if duplikat_ketat:
-                daftar_mirip = ', '.join(f"{d['nama_merek']} ({d['similarity']}%)" for d in duplikat_ketat)
+                daftar_mirip = ', '.join(f"{d['nama_merek']} ({_format_similarity_percent(d['similarity'])}%)" for d in duplikat_ketat)
                 return JsonResponse({
                     'status': 'error',
                     'message': f'Logo ini sangat mirip dengan logo yang sudah terdaftar: {daftar_mirip}. '
@@ -924,7 +932,7 @@ def logo_edit_view(request, logo_id):
             ]
 
             if duplikat_ketat:
-                daftar_mirip = ', '.join(f"{d['nama_merek']} ({d['similarity']}%)" for d in duplikat_ketat)
+                daftar_mirip = ', '.join(f"{d['nama_merek']} ({_format_similarity_percent(d['similarity'])}%)" for d in duplikat_ketat)
                 return _tolak_edit_logo(
                     request, nama_lama,
                     f'Gambar ini sangat mirip dengan logo merek lain: {daftar_mirip}. Perubahan ditolak.'

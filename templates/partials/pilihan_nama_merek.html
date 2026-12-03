@@ -16,7 +16,7 @@
 
         <!-- Comparison Box -->
         <div class="ocr-compare-box">
-            <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center justify-content-between gap-2">
                 <span class="ocr-label">DIKETIK</span>
                 <span class="ocr-pill-typed">
                     {{ nama_merek_qry }}
@@ -25,7 +25,7 @@
 
             <div class="ocr-dashed-divider"></div>
 
-            <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center justify-content-between gap-2">
                 <span class="ocr-label">TERDETEKSI OCR</span>
                 <span class="ocr-pill-detected">
                     {{ teks_terdeteksi }}
@@ -65,6 +65,17 @@
 </div>
 
 <style>
+.notif-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 24, 47, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5200;
+    padding: 20px;
+}
+
 .ocr-mismatch-card {
     background: #ffffff;
     border-radius: 20px;
@@ -74,7 +85,7 @@
     padding: 32px 28px 24px;
     position: relative;
     overflow: hidden;
-    box-shadow: none !important;
+    box-shadow: 0 24px 70px rgba(7, 23, 48, 0.22);
     text-align: center;
     animation: ocr-pop 0.15s ease-out;
 }
@@ -122,8 +133,8 @@
 
 .ocr-mismatch-title {
     font-size: 19px;
-    font-weight: 700;
-    color: #1E3A8A;
+    font-weight: 800;
+    color: #142b52;
     margin-bottom: 6px;
     letter-spacing: -0.2px;
 }
@@ -132,7 +143,7 @@
     font-size: 13.5px;
     color: #64748B;
     font-weight: 400;
-    line-height: 1.45;
+    line-height: 1.5;
     margin-bottom: 20px;
     padding: 0 4px;
 }
@@ -193,7 +204,6 @@
     justify-content: center;
     cursor: pointer;
     transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-    box-shadow: none !important;
 }
 
 .ocr-btn-detected:hover {
@@ -203,8 +213,8 @@
 }
 
 .ocr-btn-keep:hover {
-    background: #2A3B68;
-    border-color: #2A3B68;
+    background: #142b52;
+    border-color: #142b52;
     color: #FFFFFF;
 }
 
@@ -213,7 +223,7 @@
     color: #1E293B;
     border: 1px solid #CBD5E1;
     border-radius: 8px;
-    padding: 7px 18px;
+    padding: 8px 18px;
     font-size: 13.5px;
     font-weight: 500;
     display: inline-flex;
@@ -221,7 +231,6 @@
     justify-content: center;
     cursor: pointer;
     transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-    box-shadow: none !important;
 }
 
 .ocr-btn-cancel:hover {

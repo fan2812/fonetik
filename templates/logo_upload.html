@@ -1,528 +1,377 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Update DB Logo - Penelusuran Merek{% endblock %}
-{% block brand_title %}Admin Panel - Update DB Logo{% endblock %}
-
-{% block navbar_buttons %}
-    <a href="{% url 'logo_search' %}" class="btn-nav-custom btn-nav-light">
-        <i class="bi bi-search"></i> Cari Logo
-    </a>
-    <a href="{% url 'database_log' %}?from=logo" class="btn-nav-custom btn-nav-light">
-        <i class="bi bi-journal-text"></i> Log Database
-    </a>
-    <form action="{% url 'logout' %}" method="post" class="d-inline m-0 p-0">
-        {% csrf_token %}
-        <button type="submit" class="btn-nav-custom btn-nav-danger">
-            <i class="bi bi-box-arrow-right"></i> Logout
-        </button>
-    </form>
-{% endblock %}
-
-{% block extra_style %}
-<style>
-    .card-panel-modern {
-        background: #ffffff;
-        border-radius: var(--radius-lg);
-        border: 1px solid var(--border-subtle);
-        padding: 26px 28px;
-        margin-bottom: 24px;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .card-panel-modern::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: var(--djki-gradient);
-    }
-
-    .panel-title {
-        color: #243864;
-        font-weight: 800;
-        font-size: 1.1rem;
-        margin-bottom: 4px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .form-label-modern {
-        font-weight: 700;
-        color: #243864;
-        font-size: 0.88rem;
-        margin-bottom: 6px;
-        display: block;
-    }
-
-    /* Redesigned 2-Column Balanced Form */
-    .logo-dropzone-modern {
-        border: 2px dashed #cbd5e1;
-        border-radius: 10px;
-        padding: 24px 18px;
-        cursor: pointer;
-        transition: border-color 0.18s ease, background-color 0.18s ease;
-        min-height: 140px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #f8fafc;
-        position: relative;
-        text-align: center;
-    }
-
-    .logo-dropzone-modern:hover {
-        border-color: #243864;
-        background: #f1f5f9;
-    }
-
-    .logo-dropzone-modern.dragover {
-        border-color: #243864;
-        background: #f4f6fb;
-    }
-
-    .btn-upload-logo-modern {
-        background-color: #243864;
-        color: #ffffff !important;
-        font-weight: 600;
-        padding: 12px 24px;
-        border-radius: 8px;
-        border: 1px solid #1a294b;
-        transition: background-color 0.18s ease;
-        height: 48px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        cursor: pointer;
-        width: 100%;
-    }
-
-    .btn-upload-logo-modern:hover:not(:disabled) {
-        background-color: #1a294b;
-        border-color: #121d36;
-    }
-
-    .btn-upload-logo-modern:disabled {
-        background-color: #94a3b8;
-        border-color: #cbd5e1;
-        cursor: not-allowed;
-    }
-
-    /* Logo Grid */
-    .logo-grid-modern {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-        gap: 14px;
-    }
-
-    .logo-card-modern {
-        background: #ffffff;
-        border-radius: var(--radius-md);
-        border: 1px solid var(--border-subtle);
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        transition: border-color 0.18s ease;
-    }
-
-    .logo-card-modern:hover {
-        border-color: #94a3b8;
-    }
-
-    .logo-card-img-wrap {
-        background: repeating-conic-gradient(#f8fafc 0% 25%, #ffffff 0% 50%) 50% / 12px 12px;
-        height: 100px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 8px;
-        border-bottom: 1px solid var(--border-subtle);
-        cursor: zoom-in;
-    }
-
-    .logo-card-img-wrap img {
-        max-width: 100%;
-        max-height: 84px;
-        object-fit: contain;
-    }
-
-    .logo-card-title {
-        padding: 8px 10px;
-        font-size: 0.8rem;
-        font-weight: 700;
-        color: #1e293b;
-        text-align: center;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        background: #ffffff;
-    }
-
-    /* Zoom Modal */
-    #zoomModal {
-        display: none;
-        position: fixed;
-        inset: 0;
-        z-index: 99999;
-        background: rgba(15, 23, 42, 0.75);
-        align-items: center;
-        justify-content: center;
-        cursor: zoom-out;
-        padding: 20px;
-    }
-
-    #zoomModal img {
-        max-width: 85vw;
-        max-height: 85vh;
-        border-radius: 10px;
-        background: #ffffff;
-        padding: 10px;
-        border: 1px solid #cbd5e1;
-    }
-
-    .btn-load-more {
-        background-color: #ffffff;
-        color: #243864;
-        border: 1.5px solid #cbd5e1;
-        font-weight: 600;
-        font-size: 0.9rem;
-        padding: 10px 24px;
-        border-radius: 8px;
-        transition: all 0.18s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        cursor: pointer;
-    }
-    .btn-load-more:hover {
-        background-color: #f1f5f9;
-        border-color: #243864;
-        color: #1a294b;
-    }
-</style>
-{% endblock %}
+{% block title %}Update Database Logo | DJKI{% endblock %}
+{% block page_eyebrow %}ADMINISTRASI DATABASE{% endblock %}
+{% block page_title %}Update Database Logo{% endblock %}
+{% block page_subtitle %}Kelola koleksi logo merek untuk proses pengindeksan dan pemeriksaan kemiripan visual.{% endblock %}
+{% block nav_logo_upload_active %}active{% endblock %}
 
 {% block content %}
-<div class="container pb-5">
-
-    <!-- UPLOAD PANEL (TAMPILAN 2-KOLOM PROPORSIONAL & RAPI) -->
-    <div class="card-panel-modern">
-        <div class="panel-title">
-            <i class="bi bi-cloud-plus-fill" style="color:#243864;"></i>
-            <span>Tambah Logo ke Basis Data</span>
+<section class="panel-card">
+    <div class="panel-card-header">
+        <div>
+            <h2 class="panel-title"><i class="bi bi-cloud-arrow-up"></i> Tambah Logo ke Basis Data</h2>
+            <p class="panel-description">Logo baru akan diproses untuk mengekstrak fitur visual dan membuat embedding ResNet50.</p>
         </div>
-        <p class="text-muted small mb-4">
-            Daftarkan logo merek baru ke dalam basis data untuk pengindeksan fitur visual kemiripan.
-        </p>
-
-        <form id="uploadLogoForm" enctype="multipart/form-data">
-            {% csrf_token %}
-            <div class="row g-4 align-items-stretch">
-                <!-- Kolom Kiri: Nama Merek & Tombol -->
-                <div class="col-lg-5 d-flex flex-column justify-content-between">
-                    <div>
-                        <div class="mb-3">
-                            <label class="form-label-modern" for="namaMerekInput">Nama Merek</label>
-                            <input type="text" name="nama_merek" id="namaMerekInput"
-                                class="form-control" placeholder="Contoh: AQUA, INDOMIE, TOYOTA..."
-                                style="height:48px; border-radius:8px; border:1.5px solid #cbd5e1; font-weight:600;" required>
-                            <div class="form-text small text-muted mt-1">
-                                Pastikan penulisan nama merek sesuai dengan identitas logo.
-                            </div>
-                        </div>
-
-                        <div class="p-3 rounded mb-3 bg-light" style="border: 1px solid #e2e8f0;">
-                            <div class="small fw-bold text-secondary mb-1">
-                                <i class="bi bi-info-circle me-1"></i> Ketentuan Berkas Logo:
-                            </div>
-                            <div class="small text-muted" style="line-height: 1.5;">
-                                Format: <strong>PNG, JPG, WEBP, GIF, TIF</strong> (Maks. 5MB). Latar belakang transparan atau putih polos direkomendasikan untuk hasil optimal.
-                            </div>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn-upload-logo-modern mt-2">
-                        <i class="bi bi-cloud-arrow-up-fill"></i>
-                        <span>Unggah Logo ke Database</span>
-                    </button>
-                </div>
-
-                <!-- Kolom Kanan: Dropzone Luas & Pratinjau -->
-                <div class="col-lg-7">
-                    <label class="form-label-modern">Berkas atau URL Gambar Logo</label>
-                    <div id="logoDropzone" class="logo-dropzone-modern h-100">
-                        <input type="file" name="logo" id="logoFileInput" class="d-none"
-                            accept=".png,.jpg,.jpeg,.gif,.webp,.TIF,.TIFF">
-                        <input type="hidden" name="logo_url" id="logoUrlInput">
-                        
-                        <div id="dropzoneContent" class="py-3">
-                            <div style="width:52px; height:52px; border-radius:50%; background:#f1f5f9; color:#243864; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; font-size:24px; border:1px solid #e2e8f0;">
-                                <i class="bi bi-cloud-arrow-up-fill"></i>
-                            </div>
-                            <div class="fw-bold text-dark small mb-1">Klik, seret &amp; lepas berkas di sini</div>
-                            <div class="text-muted small">atau tempel gambar / URL langsung (Ctrl+V)</div>
-                        </div>
-
-                        <div id="dropzonePreview" style="display:none;" class="text-center w-100 py-2">
-                            <div class="p-2 d-inline-block rounded bg-white border mb-2">
-                                <img id="dropzonePreviewImg" src="" style="max-height:80px; max-width:200px; object-fit:contain;">
-                            </div>
-                            <div id="dropzonePreviewName" class="small text-dark fw-bold text-truncate mx-auto" style="max-width:260px;"></div>
-                            <button type="button" id="dropzoneClear" class="btn btn-sm btn-outline-danger mt-2 py-1 px-3" style="font-size:0.8rem; border-radius:6px;">
-                                <i class="bi bi-x-circle me-1"></i> Batal / Ganti Berkas
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </form>
+        <span class="pill-label">UPLOAD LOGO</span>
     </div>
 
-    <!-- LOGO TERDAFTAR PANEL (DENGAN PENCARIAN & TAMPILAN TERKONTROL) -->
-    <div class="card-panel-modern">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <form id="uploadLogoForm" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="upload-layout">
             <div>
-                <div class="panel-title mb-1">
-                    <i class="bi bi-images" style="color:#243864;"></i>
-                    <span>Basis Data Logo Terdaftar</span>
-                    <span class="badge bg-light text-dark border ms-2" style="font-size:0.8rem;">
-                        {{ total_logos|default:logos|length }} Logo Total
-                    </span>
+                <div class="mb-3">
+                    <label class="form-label" for="namaMerekInput">Nama Merek</label>
+                    <input type="text" name="nama_merek" id="namaMerekInput" class="form-control"
+                           placeholder="Contoh: AQUA, INDOMIE, TOYOTA..." required maxlength="255">
+                    <span class="form-hint">Pastikan nama merek sesuai dengan identitas logo.</span>
                 </div>
-                <p class="text-muted small mb-0">
-                    Menampilkan logo terdaftar yang diindeks dalam sistem penelusuran.
-                </p>
+                <div class="mb-3">
+                    <label class="form-label" for="logoFileInput">Berkas Logo</label>
+                    <input type="file" name="logo" id="logoFileInput" class="form-control" accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.tif,.tiff">
+                    <span class="form-hint">Format: PNG, JPG, WEBP, GIF, TIF. Anda juga bisa drag &amp; drop atau paste (Ctrl+V).</span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="logoUrlInput">Atau URL Gambar Logo</label>
+                    <input type="url" name="logo_url" id="logoUrlInput" class="form-control" placeholder="https://... (opsional)">
+                </div>
+                <button type="submit" class="btn-primary-action w-100" id="uploadLogoBtn"><i class="bi bi-cloud-arrow-up"></i> Unggah Logo ke Database</button>
+                <div class="alert alert-success mt-3 mb-0" id="upload-ok" style="display:none;"></div>
+                <div class="alert alert-danger mt-3 mb-0" id="upload-err" style="display:none;"></div>
             </div>
 
-            <!-- Pencarian Logo Langsung -->
-            <form method="GET" action="{% url 'logo_upload' %}" class="d-flex gap-2" style="min-width: 280px;">
-                <div class="input-group">
-                    <input type="text" name="q" class="form-control form-control-sm"
-                        placeholder="Cari logo merek..." value="{{ search_q|default:'' }}"
-                        style="border-radius:6px 0 0 6px; border:1px solid #cbd5e1;">
-                    <button class="btn btn-sm btn-primary-custom px-3" type="submit" style="border-radius:0 6px 6px 0;">
-                        <i class="bi bi-search"></i>
-                    </button>
+            <div>
+                <label class="form-label">Pratinjau Logo</label>
+                <div class="upload-preview drop-zone" id="logoPreview" style="min-height: 248px;">
+                    <i class="bi bi-image text-secondary fs-1" id="logoPreviewPlaceholder"></i>
+                    <img id="logoPreviewImg" src="" alt="Pratinjau logo" style="display:none;">
+                    <span class="preview-caption" id="logoPreviewName">Klik, seret gambar ke sini, atau tempel (Ctrl+V)</span>
                 </div>
-                {% if search_q %}
-                <a href="{% url 'logo_upload' %}" class="btn btn-sm btn-neutral-custom" title="Reset pencarian">
-                    <i class="bi bi-x-lg"></i>
-                </a>
+            </div>
+        </div>
+    </form>
+</section>
+
+<section class="panel-card">
+    <div class="panel-card-header">
+        <div>
+            <h2 class="panel-title"><i class="bi bi-images"></i> Basis Data Logo Terdaftar</h2>
+            <p class="panel-description">Daftar logo resmi yang telah tersimpan dan siap digunakan untuk penelusuran visual.</p>
+        </div>
+        <span class="pill-label" id="totalLogoCount" data-count="{{ total_logos|default:0 }}">{{ total_logos|default:0 }} LOGO</span>
+    </div>
+
+    <form method="GET" action="{% url 'logo_upload' %}" class="filter-form">
+        <div class="search-input-wrap">
+            <i class="bi bi-search"></i>
+            <input type="text" name="q" id="searchLogoInput" class="search-input" placeholder="Cari nama merek logo..." value="{{ search_q|default:'' }}" autocomplete="off">
+        </div>
+        <button type="submit" class="btn-primary-action"><i class="bi bi-search"></i> Cari</button>
+        {% if search_q %}
+        <a href="{% url 'logo_upload' %}" class="btn-secondary-action">Reset</a>
+        {% endif %}
+    </form>
+
+    {% if logos %}
+    <div class="logo-library-grid" id="logoGrid">
+        {% for logo in logos %}
+        <article class="logo-library-card" id="card-{{ logo.id }}" {% if forloop.counter > 24 %}style="display:none;" data-hidden-logo="1"{% endif %}>
+            <div class="logo-image-box">
+                {% if logo.logo_file %}
+                <img id="grid-img-{{ logo.id }}" src="{{ logo.logo_file.url }}" alt="{{ logo.nama_merek }}"
+                     style="cursor:zoom-in;" onclick="showGridZoom(this.src)" title="Klik untuk memperbesar">
+                {% else %}
+                <i class="bi bi-image fs-2 text-secondary"></i>
                 {% endif %}
-            </form>
-        </div>
-
-        {% if logos %}
-        <div class="logo-grid-modern" id="logoGrid">
-            {% for logo in logos %}
-            <!-- Elemen logo dengan batas tampilan awal (default 24 pertama ditampilkan) -->
-            <div class="logo-card-modern logo-card-item {% if forloop.counter > 24 and not search_q %}d-none{% endif %}" id="card-{{ logo.id }}">
-                <div class="logo-card-img-wrap">
-                    {% if logo.logo_file %}
-                    <img src="{{ logo.logo_file.url }}" alt="{{ logo.nama_merek }}"
-                        onclick="showZoom('{{ logo.logo_file.url }}', '{{ logo.nama_merek }}')"
-                        title="Klik untuk memperbesar {{ logo.nama_merek }}" loading="lazy">
-                    {% else %}
-                    <i class="bi bi-image" style="font-size:2rem; color:#cbd5e1;"></i>
-                    {% endif %}
-                </div>
-                <div class="logo-card-title" title="{{ logo.nama_merek }}">
-                    {{ logo.nama_merek }}
+            </div>
+            <div class="logo-card-content">
+                <div class="logo-card-name" id="grid-name-{{ logo.id }}" title="{{ logo.nama_merek }}">{{ logo.nama_merek }}</div>
+                <div class="logo-card-actions">
+                    <button type="button" class="icon-action" onclick="openEditLogoModal({{ logo.id }}, document.getElementById('grid-name-{{ logo.id }}').textContent)" title="Ubah nama / gambar"><i class="bi bi-pencil"></i></button>
+                    <button type="button" class="icon-action danger" onclick="deleteLogo({{ logo.id }}, document.getElementById('grid-name-{{ logo.id }}').textContent)" title="Hapus logo"><i class="bi bi-trash"></i></button>
                 </div>
             </div>
-            {% endfor %}
-        </div>
-
-        {% if logos|length > 24 and not search_q %}
-        <div class="text-center mt-4" id="loadMoreContainer">
-            <button type="button" class="btn-load-more" id="btnLoadMore">
-                <i class="bi bi-grid-3x3-gap"></i>
-                <span>Tampilkan Lebih Banyak Logo ({{ logos|length }} total)</span>
-            </button>
-        </div>
-        {% endif %}
-
-        {% else %}
-        <div class="text-center py-5 text-muted">
-            <div style="width:58px; height:58px; border-radius:50%; background:#f1f5f9; display:flex; align-items:center; justify-content:center; margin:0 auto 12px; font-size:26px; color:#94a3b8; border:1px solid #e2e8f0;">
-                <i class="bi bi-inbox"></i>
-            </div>
-            <h6 class="fw-bold text-dark mb-1">
-                {% if search_q %}Tidak Ada Logo Ditemukan untuk "{{ search_q }}"{% else %}Belum Ada Logo Terdaftar{% endif %}
-            </h6>
-            <p class="small text-muted mb-0">
-                {% if search_q %}Silakan coba kata kunci lain atau reset filter.{% else %}Gunakan formulir di atas untuk mengunggah logo pertama.{% endif %}
-            </p>
-        </div>
-        {% endif %}
+        </article>
+        {% endfor %}
     </div>
 
-    <!-- ZOOM MODAL -->
-    <div id="zoomModal" onclick="this.style.display='none'">
-        <div class="position-relative">
-            <button type="button" class="btn btn-sm btn-light position-absolute top-0 end-0 m-2 rounded-circle"
-                    style="width:34px; height:34px; z-index:10; border:1px solid #cbd5e1;">
-                <i class="bi bi-x-lg"></i>
-            </button>
-            <img id="zoomImg" alt="Preview Logo">
+    {% if logos|length > 24 %}
+    <div class="text-center mt-4" id="loadMoreWrap">
+        <button type="button" class="btn-secondary-action" id="loadMoreLogosBtn">
+            <i class="bi bi-chevron-down"></i>
+            <span>Tampilkan Lebih Banyak Logo (<span id="remainingLogoCount">{{ logos|length|add:"-24" }}</span> tersisa)</span>
+        </button>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state compact">
+        <div class="empty-state-icon"><i class="bi bi-images"></i></div>
+        <strong>{% if search_q %}Logo tidak ditemukan{% else %}Belum ada logo terdaftar{% endif %}</strong>
+        <p>{% if search_q %}Coba kata kunci pencarian yang berbeda untuk “{{ search_q }}”.{% else %}Tambahkan logo melalui formulir di atas untuk memulai pengindeksan.{% endif %}</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- MODAL EDIT LOGO -->
+<div class="app-edit-modal" id="editGridLogoModal" role="dialog" aria-modal="true" aria-labelledby="editGridLogoTitle">
+    <div class="app-edit-card">
+        <h3 id="editGridLogoTitle"><i class="bi bi-pencil-square text-primary"></i> Edit Nama Logo</h3>
+        <div class="mb-3">
+            <label class="form-label" for="editGridLogoInput">Nama Merek Baru</label>
+            <input type="text" id="editGridLogoInput" class="form-control" maxlength="255" placeholder="Masukkan nama merek...">
+        </div>
+        <input type="hidden" id="editGridLogoId">
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <button type="button" class="btn-secondary-action" onclick="closeEditLogoModal()">Batal</button>
+            <button type="button" class="btn-primary-action" id="btnSimpanGridLogo" onclick="submitEditLogoModal()">Simpan Perubahan</button>
         </div>
     </div>
+</div>
 
+<!-- MODAL ZOOM GAMBAR -->
+<div class="app-zoom-modal" id="gridZoomModal" onclick="this.classList.remove('is-visible')">
+    <img id="gridZoomImg" src="" alt="Preview Logo">
 </div>
 {% endblock %}
 
 {% block extra_script %}
 <script>
-    function showZoom(url, nama) {
-        document.getElementById('zoomImg').src = url;
-        document.getElementById('zoomModal').style.display = 'flex';
+function showGridZoom(url) {
+    const modal = document.getElementById('gridZoomModal');
+    const img = document.getElementById('gridZoomImg');
+    if (modal && img) {
+        img.src = url;
+        modal.classList.add('is-visible');
     }
+}
 
-    const logoFileInput   = document.getElementById('logoFileInput');
-    const logoUrlInput    = document.getElementById('logoUrlInput');
-    const dropzone        = document.getElementById('logoDropzone');
-    const dropzoneContent = document.getElementById('dropzoneContent');
-    const dropzonePreview = document.getElementById('dropzonePreview');
-    const previewImg      = document.getElementById('dropzonePreviewImg');
-    const previewName     = document.getElementById('dropzonePreviewName');
+(function () {
+    const form = document.getElementById('uploadLogoForm');
+    const fileInput = document.getElementById('logoFileInput');
+    const urlInput = document.getElementById('logoUrlInput');
+    const previewBox = document.getElementById('logoPreview');
+    const previewImg = document.getElementById('logoPreviewImg');
+    const previewPlaceholder = document.getElementById('logoPreviewPlaceholder');
+    const previewName = document.getElementById('logoPreviewName');
+    const uploadBtn = document.getElementById('uploadLogoBtn');
+    const ok = document.getElementById('upload-ok');
+    const err = document.getElementById('upload-err');
+    const csrfInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
 
-    const urlParams   = new URLSearchParams(window.location.search);
-    const prefillNama = urlParams.get('nama');
-    if (prefillNama) document.getElementById('namaMerekInput').value = prefillNama;
-
-    function showFilePreview(file) {
+    function displayFile(file) {
+        if (!file) return;
         const reader = new FileReader();
-        reader.onload = e => {
-            previewImg.src = e.target.result;
+        reader.onload = event => {
+            previewImg.src = event.target.result;
+            previewImg.style.display = 'block';
+            previewPlaceholder.style.display = 'none';
             previewName.textContent = file.name;
-            dropzoneContent.style.display = 'none';
-            dropzonePreview.style.display = 'block';
+            if (urlInput) urlInput.value = '';
         };
         reader.readAsDataURL(file);
     }
 
-    function showUrlPreview(url) {
-        previewImg.src = url;
-        previewName.textContent = url;
-        dropzoneContent.style.display = 'none';
-        dropzonePreview.style.display = 'block';
-    }
-
-    function clearDropzone() {
-        logoFileInput.value = '';
-        logoUrlInput.value  = '';
-        dropzoneContent.style.display = 'block';
-        dropzonePreview.style.display = 'none';
-    }
-
-    dropzone.addEventListener('click', (e) => {
-        if (e.target.closest('#dropzoneClear')) return;
-        logoFileInput.click();
+    if (fileInput) fileInput.addEventListener('change', function () {
+        if (this.files && this.files[0]) displayFile(this.files[0]);
     });
-
-    document.getElementById('dropzoneClear').addEventListener('click', (e) => {
-        e.stopPropagation();
-        clearDropzone();
-    });
-
-    logoFileInput.addEventListener('change', () => {
-        if (logoFileInput.files[0]) {
-            logoUrlInput.value = '';
-            showFilePreview(logoFileInput.files[0]);
-        }
-    });
-
-    ['dragover', 'dragleave', 'drop'].forEach(evt => {
-        dropzone.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); });
-    });
-    dropzone.addEventListener('dragover', () => dropzone.classList.add('dragover'));
-    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-    dropzone.addEventListener('drop', (e) => {
-        dropzone.classList.remove('dragover');
-        const file = e.dataTransfer.files[0];
-        if (file) {
-            const dt = new DataTransfer();
-            dt.items.add(file);
-            logoFileInput.files = dt.files;
-            logoUrlInput.value  = '';
-            showFilePreview(file);
-        }
-    });
-
-    document.getElementById('uploadLogoForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
-        const btn = this.querySelector('button[type=submit]');
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Memproses...';
-        try {
-            const res  = await fetch("{% url 'logo_upload' %}", { method:'POST', body: new FormData(this) });
-            const data = await res.json();
-            if (res.ok && data.status === 'ok') {
-                this.reset();
-                clearDropzone();
-                tampilkanNotif(data.duplicate_warning ? 'warning' : 'success',
-                               data.duplicate_warning || data.message,
-                               () => location.reload());
-            } else {
-                tampilkanNotif('error', data.message || 'Terjadi kesalahan.');
-                btn.disabled = false; btn.innerHTML = '<i class="bi bi-cloud-arrow-up-fill me-1"></i> Unggah Logo ke Database';
-            }
-        } catch(e) {
-            tampilkanNotif('error', 'Gagal terhubung ke server.');
-            btn.disabled = false; btn.innerHTML = '<i class="bi bi-cloud-arrow-up-fill me-1"></i> Unggah Logo ke Database';
-        }
-    });
-
-    document.addEventListener('paste', function(e) {
-        const items = e.clipboardData?.items;
-        if (!items) return;
-
-        for (const item of items) {
-            if (item.type.indexOf('image') !== -1) {
-                e.preventDefault();
-                const file = item.getAsFile();
-                const dt = new DataTransfer();
-                dt.items.add(file);
-                logoFileInput.files = dt.files;
-                logoUrlInput.value  = '';
-                showFilePreview(file);
-                return;
-            }
-        }
-
-        const pastedText = e.clipboardData?.getData('text')?.trim();
-        if (pastedText && /^https?:\/\/.+\.(png|jpe?g|gif|webp|tiff?)/i.test(pastedText)) {
-            logoUrlInput.value  = pastedText;
-            logoFileInput.value = '';
-            showUrlPreview(pastedText);
-        }
-    });
-
-    // "Tampilkan Lebih Banyak" untuk performa grid logo yang cepat
-    const btnLoadMore = document.getElementById('btnLoadMore');
-    if (btnLoadMore) {
-        btnLoadMore.addEventListener('click', function() {
-            const hiddenItems = document.querySelectorAll('.logo-card-item.d-none');
-            // Tampilkan 48 item berikutnya setiap klik
-            let count = 0;
-            hiddenItems.forEach(item => {
-                if (count < 48) {
-                    item.classList.remove('d-none');
-                    count++;
-                }
-            });
-            const remaining = document.querySelectorAll('.logo-card-item.d-none').length;
-            if (remaining === 0) {
-                document.getElementById('loadMoreContainer').remove();
-            } else {
-                this.querySelector('span').textContent = `Tampilkan Lebih Banyak (${remaining} tersisa)`;
+    if (previewBox) {
+        previewBox.addEventListener('click', () => fileInput?.click());
+        previewBox.addEventListener('dragover', e => { e.preventDefault(); previewBox.classList.add('dragover'); });
+        previewBox.addEventListener('dragleave', () => previewBox.classList.remove('dragover'));
+        previewBox.addEventListener('drop', e => {
+            e.preventDefault();
+            previewBox.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && fileInput) {
+                const dt = new DataTransfer(); dt.items.add(file);
+                fileInput.files = dt.files;
+                displayFile(file);
             }
         });
     }
+    if (urlInput) urlInput.addEventListener('input', function () {
+        const val = this.value.trim();
+        if (val) {
+            if (fileInput) fileInput.value = '';
+            previewImg.src = val;
+            previewImg.style.display = 'block';
+            previewPlaceholder.style.display = 'none';
+            previewName.textContent = 'Pratinjau dari URL';
+        }
+    });
+
+    document.addEventListener('paste', e => {
+        if (document.getElementById('editGridLogoModal')?.classList.contains('is-visible')) return;
+        if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) && document.activeElement !== urlInput) return;
+        const items = e.clipboardData?.items;
+        if (items) {
+            for (const item of items) {
+                if (item.type.indexOf('image') !== -1) {
+                    e.preventDefault();
+                    const file = item.getAsFile();
+                    const dt = new DataTransfer(); dt.items.add(file);
+                    fileInput.files = dt.files;
+                    displayFile(file);
+                    return;
+                }
+            }
+        }
+    });
+
+    form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        ok.style.display = 'none';
+        err.style.display = 'none';
+        if ((!fileInput.files || !fileInput.files[0]) && !urlInput.value.trim()) {
+            err.textContent = 'Pilih berkas logo atau masukkan URL gambar.';
+            err.style.display = 'block';
+            return;
+        }
+        uploadBtn.disabled = true;
+        uploadBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Memproses...';
+        try {
+            const response = await fetch("{% url 'logo_upload' %}", {
+                method: 'POST', body: new FormData(form), credentials: 'same-origin',
+                headers: csrfInput ? { 'X-CSRFToken': csrfInput.value } : {}
+            });
+            const data = await response.json();
+            if (response.ok && data.status === 'ok') {
+                ok.textContent = data.message || 'Logo berhasil ditambahkan.';
+                ok.style.display = 'block';
+                window.showAppToast(data.message || 'Logo berhasil ditambahkan ke database.', 'success');
+                form.reset();
+                previewImg.style.display = 'none';
+                previewImg.src = '';
+                previewPlaceholder.style.display = 'block';
+                previewName.textContent = 'Klik, seret gambar ke sini, atau tempel (Ctrl+V)';
+                setTimeout(() => window.location.reload(), 1200);
+            } else {
+                err.textContent = data.message || 'Terjadi kesalahan saat menyimpan logo.';
+                err.style.display = 'block';
+                window.showAppToast(data.message || 'Gagal menyimpan logo.', 'error');
+            }
+        } catch (error) {
+            err.textContent = 'Gagal terhubung ke server.';
+            err.style.display = 'block';
+        } finally {
+            uploadBtn.disabled = false;
+            uploadBtn.innerHTML = '<i class="bi bi-cloud-arrow-up"></i> Unggah Logo ke Database';
+        }
+    });
+
+    // Progressive Load More logos (24 at a time)
+    const loadMoreBtn = document.getElementById('loadMoreLogosBtn');
+    const loadMoreWrap = document.getElementById('loadMoreWrap');
+    const remainingCount = document.getElementById('remainingLogoCount');
+    if (loadMoreBtn) {
+        loadMoreBtn.addEventListener('click', function () {
+            const hiddenCards = Array.from(document.querySelectorAll('#logoGrid article[data-hidden-logo="1"]'));
+            hiddenCards.slice(0, 24).forEach(card => {
+                card.style.display = '';
+                card.removeAttribute('data-hidden-logo');
+            });
+            const remaining = Math.max(0, hiddenCards.length - 24);
+            if (remaining === 0 && loadMoreWrap) {
+                loadMoreWrap.style.display = 'none';
+            } else if (remainingCount) {
+                remainingCount.textContent = String(remaining);
+            }
+        });
+    }
+})();
+
+async function deleteLogo(id, nama) {
+    const cleanName = (nama || '').trim();
+    const approved = await window.confirmAppAction({
+        title: 'Hapus logo dari database?',
+        message: `Logo "${cleanName}" akan dihapus secara permanen dari basis data. Tindakan ini tidak dapat dibatalkan.`,
+        confirmText: 'Ya, hapus logo',
+        danger: true
+    });
+    if (!approved) return;
+
+    const csrf = document.querySelector('#uploadLogoForm input[name="csrfmiddlewaretoken"]');
+    try {
+        const response = await fetch(`/logo/delete/${id}/`, {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'X-CSRFToken': csrf ? csrf.value : '' }
+        });
+        const data = await response.json();
+        if (!response.ok || data.status !== 'ok') {
+            throw new Error(data.message || 'Logo gagal dihapus.');
+        }
+
+        const card = document.getElementById('card-' + id);
+        if (card) card.remove();
+        const countBadge = document.getElementById('totalLogoCount');
+        if (countBadge) {
+            const current = Number(countBadge.dataset.count || 0);
+            const next = Math.max(0, current - 1);
+            countBadge.dataset.count = String(next);
+            countBadge.textContent = `${next} LOGO`;
+        }
+        window.showAppToast(data.message || `Logo "${cleanName}" berhasil dihapus.`, 'success');
+    } catch (error) {
+        window.showAppToast(error.message || 'Gagal terhubung ke server.', 'error');
+    }
+}
+
+function openEditLogoModal(id, namaLama) {
+    document.getElementById('editGridLogoId').value = id;
+    document.getElementById('editGridLogoInput').value = (namaLama || '').trim();
+    document.getElementById('editGridLogoModal').classList.add('is-visible');
+    setTimeout(() => document.getElementById('editGridLogoInput').focus(), 60);
+}
+function closeEditLogoModal() {
+    document.getElementById('editGridLogoModal').classList.remove('is-visible');
+}
+async function submitEditLogoModal() {
+    const id = document.getElementById('editGridLogoId').value;
+    const namaBaru = document.getElementById('editGridLogoInput').value.trim();
+    if (!namaBaru) {
+        window.showAppToast('Nama merek tidak boleh kosong.', 'error');
+        return;
+    }
+    const btn = document.getElementById('btnSimpanGridLogo');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Menyimpan...';
+
+    const csrf = document.querySelector('#uploadLogoForm input[name="csrfmiddlewaretoken"]');
+    const body = new FormData();
+    body.append('nama_merek', namaBaru);
+    try {
+        const response = await fetch(`/logo/edit/${id}/`, {
+            method: 'POST', body, credentials: 'same-origin',
+            headers: { 'X-CSRFToken': csrf ? csrf.value : '' }
+        });
+        const data = await response.json();
+        if (response.ok && (data.status === 'ok' || data.status === 'warning')) {
+            const nameEl = document.getElementById(`grid-name-${id}`);
+            if (nameEl && data.nama_baru) {
+                nameEl.textContent = data.nama_baru;
+                nameEl.title = data.nama_baru;
+            }
+            closeEditLogoModal();
+            window.showAppToast(data.message || `Logo berhasil diperbarui menjadi "${data.nama_baru || namaBaru}".`, 'success');
+        } else {
+            window.showAppToast(data.message || 'Nama logo gagal diperbarui.', 'error');
+        }
+    } catch (error) {
+        window.showAppToast('Gagal terhubung ke server.', 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Perubahan';
+    }
+}
+
+document.getElementById('editGridLogoModal')?.addEventListener('click', e => { if (e.target.id === 'editGridLogoModal') closeEditLogoModal(); });
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        closeEditLogoModal();
+        document.getElementById('gridZoomModal')?.classList.remove('is-visible');
+    }
+});
 </script>
 {% endblock %}

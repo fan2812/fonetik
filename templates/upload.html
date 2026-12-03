@@ -1,386 +1,175 @@
 {% extends "base.html" %}
-{% load static %}
 
-{% block title %}Update DB Merek - Penelusuran Merek{% endblock %}
-
-{% block brand_title %}Admin Panel - Update DB Merek{% endblock %}
-
-{% block navbar_buttons %}
-    <a href="{% url 'search_view' %}" class="btn-nav-custom btn-nav-light">
-        <i class="bi bi-soundwave"></i> Cari Merek
-    </a>
-    <a href="{% url 'database_log' %}?from=merek" class="btn-nav-custom btn-nav-light">
-        <i class="bi bi-journal-text"></i> Log Database
-    </a>
-    <form action="{% url 'logout' %}" method="post" class="d-inline m-0 p-0">
-        {% csrf_token %}
-        <button type="submit" class="btn-nav-custom btn-nav-danger">
-            <i class="bi bi-box-arrow-right"></i> Logout
-        </button>
-    </form>
-{% endblock %}
-
-{% block extra_style %}
-<style>
-    .section-card-modern {
-        background: #ffffff;
-        border-radius: var(--radius-lg);
-        border: 1px solid var(--border-subtle);
-        padding: 30px 32px;
-        margin-bottom: 24px;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .section-card-modern::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: var(--djki-gradient);
-    }
-
-    .section-title-modern {
-        font-weight: 800;
-        color: #243864;
-        font-size: 1.05rem;
-        letter-spacing: -0.2px;
-        margin-bottom: 6px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .section-badge {
-        font-size: 0.72rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        padding: 4px 10px;
-        border-radius: 50px;
-        letter-spacing: 0.5px;
-    }
-
-    /* Manual Input */
-    .manual-row-modern {
-        display: flex;
-        gap: 12px;
-        margin-top: 14px;
-    }
-
-    .manual-input-modern {
-        flex: 1;
-        height: 48px;
-        border: 1.5px solid #cbd5e1;
-        border-radius: 8px;
-        padding: 0 16px;
-        font-size: 0.95rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        color: #1e293b;
-        transition: border-color 0.18s ease;
-    }
-
-    .manual-input-modern:focus {
-        outline: none;
-        border-color: #243864;
-    }
-
-    /* Tombol Tambahkan: Nyaman & Bersih */
-    .btn-add-manual {
-        height: 48px;
-        padding: 0 24px;
-        background-color: #243864;
-        color: #ffffff;
-        border: 1px solid #1a294b;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 0.92rem;
-        cursor: pointer;
-        white-space: nowrap;
-        transition: background-color 0.18s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .btn-add-manual:not(:disabled):hover {
-        background-color: #1a294b;
-        border-color: #121d36;
-        color: #ffffff;
-    }
-
-    .btn-add-manual:disabled {
-        background-color: #cbd5e1;
-        border-color: #cbd5e1;
-        color: #64748b;
-        cursor: not-allowed;
-    }
-
-    /* File upload */
-    .upload-zone-modern {
-        border: 2px dashed #cbd5e1;
-        border-radius: var(--radius-md);
-        padding: 34px 20px;
-        text-align: center;
-        background: #f8fafc;
-        cursor: pointer;
-        transition: background-color 0.18s ease, border-color 0.18s ease;
-        position: relative;
-    }
-
-    .upload-zone-modern:hover {
-        background: #f1f5f9;
-        border-color: #243864;
-    }
-
-    .upload-zone-modern.dragover {
-        background: var(--djki-blue-soft);
-        border-color: #243864;
-    }
-
-    /* Tombol Mulai Unggah */
-    .btn-submit-upload-modern {
-        background-color: #243864;
-        color: #ffffff;
-        font-weight: 600;
-        font-size: 0.95rem;
-        padding: 12px 36px;
-        border-radius: 8px;
-        margin-top: 22px;
-        border: 1px solid #1a294b;
-        transition: background-color 0.18s ease;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .btn-submit-upload-modern:not(:disabled):hover {
-        background-color: #1a294b;
-        border-color: #121d36;
-        color: #ffffff;
-    }
-
-    .btn-submit-upload-modern:disabled {
-        background-color: #cbd5e1;
-        border-color: #cbd5e1;
-        color: #64748b;
-        cursor: not-allowed;
-    }
-
-    .min-rows-note-modern {
-        background: #fffbeb;
-        border: 1px solid #fde68a;
-        border-radius: 8px;
-        padding: 12px 16px;
-        font-size: 0.88rem;
-        color: #92400e;
-        margin-bottom: 20px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .progress-bar-modern {
-        height: 18px;
-        border-radius: 9px;
-        background: #e2e8f0;
-        overflow: hidden;
-    }
-
-    .progress-bar-modern .progress-bar {
-        background: linear-gradient(135deg, #FECD08 0%, #243864 100%);
-        font-weight: 700;
-        font-size: 0.76rem;
-    }
-</style>
-{% endblock %}
+{% block title %}Update Database Merek | DJKI{% endblock %}
+{% block page_eyebrow %}ADMINISTRASI DATABASE{% endblock %}
+{% block page_title %}Update Database Merek{% endblock %}
+{% block page_subtitle %}Tambahkan satu merek secara manual atau impor data merek secara massal.{% endblock %}
+{% block nav_upload_active %}active{% endblock %}
 
 {% block content %}
-<div class="container py-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-8 col-md-10">
-
-            <!-- BAGIAN 1: TAMBAH MANUAL -->
-            <div class="section-card-modern">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <div class="section-title-modern">
-                        <i class="bi bi-pencil-square" style="color:#243864;"></i>
-                        <span>Tambah Merek Manual</span>
-                    </div>
-                    <span class="badge bg-primary-subtle text-primary border section-badge">Mode Satuan</span>
-                </div>
-                <p class="text-muted small mb-0">
-                    Tambahkan satu entri merek baru ke basis data penelusuran secara langsung.
-                </p>
-                <div class="manual-row-modern">
-                    <input type="text" id="manualInput" class="manual-input-modern"
-                        placeholder="Ketik nama merek baru (misal: SARI ROTI)..." maxlength="255" autocomplete="off">
-                    <button type="button" id="btnAddManual" class="btn-add-manual" disabled>
-                        <i class="bi bi-plus-lg"></i> Tambahkan
-                    </button>
-                </div>
-            </div>
-
-            <!-- BAGIAN 2: UPLOAD FILE -->
-            <div class="section-card-modern">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <div class="section-title-modern">
-                        <i class="bi bi-file-earmark-spreadsheet-fill" style="color:#059669;"></i>
-                        <span>Impor File Merek (Excel / CSV)</span>
-                    </div>
-                    <span class="badge bg-success-subtle text-success border section-badge">Mode Masal</span>
-                </div>
-
-                <div class="min-rows-note-modern">
-                    <i class="bi bi-info-circle-fill fs-5" style="color:#d97706;"></i>
-                    <div>
-                        Berkas impor wajib berisi <strong>minimal 21 baris merek</strong>. Untuk penambahan di bawah 21 nama merek, gunakan fitur tambah manual di atas.
-                    </div>
-                </div>
-
-                <form id="uploadForm">
-                    {% csrf_token %}
-                    <div class="upload-zone-modern" id="dropZone"
-                        onclick="document.getElementById('fileInput').click()">
-                        <div style="width:56px; height:56px; border-radius:50%; background:#f1f5f9; color:#243864; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; font-size:26px; border:1px solid #e2e8f0;">
-                            <i class="bi bi-cloud-arrow-up-fill"></i>
-                        </div>
-                        <h6 class="fw-bold mb-1" style="color:#1e293b;">Pilih Berkas atau Tarik ke Sini</h6>
-                        <p class="text-muted small mb-3">Mendukung format berkas lembar kerja spreadsheet</p>
-                        <div>
-                            <span class="badge bg-light text-secondary border px-2 py-1 me-1">.XLSX</span>
-                            <span class="badge bg-light text-secondary border px-2 py-1 me-1">.XLS</span>
-                            <span class="badge bg-light text-secondary border px-2 py-1">.CSV</span>
-                        </div>
-                        <input type="file" id="fileInput" name="file"
-                            accept=".xlsx,.xls,.csv" style="display:none;">
-                    </div>
-
-                    <div id="selected-file-name" class="text-center mt-3 fw-bold" style="color:#243864;"></div>
-
-                    <div class="progress progress-bar-modern mt-3" style="display:none;">
-                        <div class="progress-bar progress-bar-striped progress-bar-animated"
-                            role="progressbar" style="width:0%">0%</div>
-                    </div>
-
-                    <div class="text-center">
-                        <button type="button" class="btn-submit-upload-modern" id="uploadBtn" disabled>
-                            <i class="bi bi-cloud-upload-fill"></i> Mulai Unggah File
-                        </button>
-                    </div>
-                </form>
-            </div>
-
+<section class="panel-card">
+    <div class="panel-card-header">
+        <div>
+            <h2 class="panel-title"><i class="bi bi-pencil-square"></i> Tambah Merek Manual</h2>
+            <p class="panel-description">Tambahkan satu nama merek baru ke basis data fonetik secara langsung.</p>
         </div>
+        <span class="pill-label">MODE SATUAN</span>
     </div>
-</div>
+    <form id="manualAddForm" class="inline-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_manual">
+        <div class="form-group">
+            <label class="form-label" for="manualBrandName">Nama Merek</label>
+            <input type="text" id="manualBrandName" name="nama_merek" class="form-control"
+                   placeholder="Ketik nama merek baru, misalnya SARI ROTI..." required maxlength="255">
+        </div>
+        <button type="submit" id="manualAddBtn" class="btn-primary-action"><i class="bi bi-plus-lg"></i> Tambahkan</button>
+    </form>
+    <div id="manualAddMessage" class="mt-3" aria-live="polite"></div>
+</section>
+
+<section class="panel-card">
+    <div class="panel-card-header">
+        <div>
+            <h2 class="panel-title"><i class="bi bi-file-earmark-spreadsheet"></i> Impor File Merek</h2>
+            <p class="panel-description">Impor beberapa merek sekaligus menggunakan file lembar kerja (Excel/CSV).</p>
+        </div>
+        <span class="pill-label">MODE MASSAL</span>
+    </div>
+
+    <div class="upload-info mb-3">
+        <i class="bi bi-info-circle-fill"></i>
+        <div><strong>Ketentuan impor:</strong> file harus berisi minimal 21 baris merek. Untuk penambahan di bawah 21 nama, gunakan fitur tambah manual di atas.</div>
+    </div>
+
+    <form id="uploadForm">
+        {% csrf_token %}
+        <label class="drop-zone w-100" id="dropZone" for="fileInput">
+            <span class="drop-zone-icon"><i class="bi bi-cloud-arrow-up-fill"></i></span>
+            <strong>Pilih berkas atau tarik ke sini</strong>
+            <span>Mendukung format lembar kerja spreadsheet</span>
+            <span class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+                <span class="pill-label">.XLSX</span><span class="pill-label">.XLS</span><span class="pill-label">.CSV</span>
+            </span>
+            <input type="file" id="fileInput" name="file" accept=".xlsx,.xls,.csv" hidden>
+        </label>
+        <div id="selected-file-name" class="file-chip" style="display:none;"><i class="bi bi-file-earmark-check"></i><span></span></div>
+
+        <div class="progress" id="uploadProgress" style="display:none;">
+            <div class="progress-bar progress-bar-striped progress-bar-animated" id="progressBar" role="progressbar" style="width:0%">0%</div>
+        </div>
+        <div class="alert alert-success mt-3 mb-0" id="success-msg" style="display:none;"></div>
+        <div class="alert alert-danger mt-3 mb-0" id="error-msg" style="display:none;"><span id="error-text"></span></div>
+
+        <div class="upload-toolbar">
+            <span class="table-muted">Maksimal ukuran file mengikuti konfigurasi server.</span>
+            <button type="button" class="btn-primary-action" id="uploadBtn" disabled><i class="bi bi-cloud-upload"></i> Mulai Unggah File</button>
+        </div>
+    </form>
+</section>
 {% endblock %}
 
 {% block extra_script %}
 <script>
-/* ── MANUAL ENTRY ── */
-const manualInput  = document.getElementById('manualInput');
-const btnAddManual = document.getElementById('btnAddManual');
+(function () {
+    const manualForm = document.getElementById('manualAddForm');
+    const manualBtn = document.getElementById('manualAddBtn');
+    const manualMessage = document.getElementById('manualAddMessage');
+    const fileInput = document.getElementById('fileInput');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const fileNameDisplay = document.getElementById('selected-file-name');
+    const dropZone = document.getElementById('dropZone');
+    const progressDiv = document.getElementById('uploadProgress');
+    const progressBar = document.getElementById('progressBar');
+    const csrfInput = document.querySelector('#uploadForm input[name="csrfmiddlewaretoken"]');
+    const endpoint = "{% url 'upload_database' %}";
 
-manualInput.addEventListener('input', function() {
-    btnAddManual.disabled = this.value.trim().length === 0;
-});
-manualInput.addEventListener('keydown', function(e) {
-    if (e.key === 'Enter' && !btnAddManual.disabled) btnAddManual.click();
-});
-
-btnAddManual.addEventListener('click', function() {
-    const nama = manualInput.value.trim().toUpperCase();
-    if (!nama) return;
-
-    btnAddManual.disabled  = true;
-    btnAddManual.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...';
-
-    const fd = new FormData();
-    fd.append('action', 'add_manual');
-    fd.append('nama_merek', nama);
-
-    fetch('{% url "upload_database" %}', {
-        method: 'POST',
-        headers: { 'X-CSRFToken': '{{ csrf_token }}' },
-        body: fd,
-    })
-    .then(r => r.json())
-    .then(res => {
-        const isOk   = res.status === 'success';
-        const isWarn = res.status === 'warning';
-        tampilkanNotif(isOk ? 'success' : (isWarn ? 'warning' : 'error'), res.message);
-        if (isOk || isWarn) { manualInput.value = ''; }
-    })
-    .catch(() => {
-        tampilkanNotif('error', 'Gagal menghubungi server.');
-    })
-    .finally(() => {
-        btnAddManual.disabled  = false;
-        btnAddManual.innerHTML = '<i class="bi bi-plus-lg"></i> Tambahkan';
+    if (manualForm) manualForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        manualMessage.innerHTML = '';
+        manualBtn.disabled = true;
+        manualBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Menambahkan...';
+        try {
+            const response = await fetch(endpoint, { method: 'POST', body: new FormData(manualForm), credentials: 'same-origin' });
+            const data = await response.json();
+            const kind = data.status === 'success' ? 'success' : (data.status === 'warning' ? 'warning' : 'danger');
+            manualMessage.innerHTML = `<div class="alert alert-${kind} mb-0">${data.message || 'Permintaan selesai.'}</div>`;
+            if (response.ok && data.status === 'success') {
+                window.showAppToast(data.message || 'Merek berhasil ditambahkan.', 'success');
+                manualForm.reset();
+            }
+        } catch (error) {
+            manualMessage.innerHTML = '<div class="alert alert-danger mb-0">Gagal terhubung ke server.</div>';
+        } finally {
+            manualBtn.disabled = false;
+            manualBtn.innerHTML = '<i class="bi bi-plus-lg"></i> Tambahkan';
+        }
     });
-});
 
-/* ── FILE UPLOAD ── */
-const fileInput       = document.getElementById('fileInput');
-const uploadBtn       = document.getElementById('uploadBtn');
-const fileNameDisplay = document.getElementById('selected-file-name');
-const dropZone        = document.getElementById('dropZone');
-
-dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
-dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-dropZone.addEventListener('drop', e => {
-    e.preventDefault(); dropZone.classList.remove('dragover');
-    if (e.dataTransfer.files[0]) {
-        fileInput.files = e.dataTransfer.files;
-        fileInput.dispatchEvent(new Event('change'));
-    }
-});
-
-fileInput.addEventListener('change', function() {
-    if (this.files && this.files[0]) {
-        fileNameDisplay.innerHTML = `<i class="bi bi-file-earmark-check me-1"></i> Berkas Terpilih: <strong>${this.files[0].name}</strong>`;
+    function displaySelectedFile(file) {
+        if (!file) return;
+        fileNameDisplay.querySelector('span').textContent = file.name;
+        fileNameDisplay.style.display = 'inline-flex';
         uploadBtn.disabled = false;
+        document.getElementById('error-msg').style.display = 'none';
+        document.getElementById('success-msg').style.display = 'none';
     }
-});
+    if (fileInput) fileInput.addEventListener('change', function () { displaySelectedFile(this.files && this.files[0]); });
+    if (dropZone) {
+        dropZone.addEventListener('dragover', event => { event.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', event => {
+            event.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (event.dataTransfer.files[0]) {
+                const transfer = new DataTransfer();
+                transfer.items.add(event.dataTransfer.files[0]);
+                fileInput.files = transfer.files;
+                displaySelectedFile(fileInput.files[0]);
+            }
+        });
+    }
 
-uploadBtn.addEventListener('click', function() {
-    const formData = new FormData();
-    formData.append('file', fileInput.files[0]);
-    const progressBar = document.querySelector('.progress-bar');
-    const progressDiv = document.querySelector('.progress');
-    progressDiv.style.display = 'flex';
-    this.disabled = true;
-
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', '{% url "upload_database" %}', true);
-    xhr.setRequestHeader('X-CSRFToken', '{{ csrf_token }}');
-    xhr.upload.onprogress = function(e) {
-        if (e.lengthComputable) {
-            const pct = Math.round((e.loaded / e.total) * 100);
-            progressBar.style.width = pct + '%';
-            progressBar.textContent = pct + '%';
-        }
-    };
-    xhr.onload = function() {
-        let res = null;
-        try { res = JSON.parse(xhr.responseText); } catch (e) {}
-        if (res && xhr.status === 200) {
-            tampilkanNotif('success', res.message || 'Database berhasil diperbarui!',
-                           () => location.reload());
-        } else {
-            tampilkanNotif('error', (res && (res.message || res.error)) || 'Terjadi kesalahan.');
+    if (uploadBtn) uploadBtn.addEventListener('click', function () {
+        if (!fileInput.files || !fileInput.files[0]) return;
+        const formData = new FormData(document.getElementById('uploadForm'));
+        const xhr = new XMLHttpRequest();
+        progressDiv.style.display = 'flex';
+        uploadBtn.disabled = true;
+        uploadBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Mengunggah...';
+        xhr.open('POST', endpoint, true);
+        if (csrfInput) xhr.setRequestHeader('X-CSRFToken', csrfInput.value);
+        xhr.upload.onprogress = function (event) {
+            if (event.lengthComputable) {
+                const percent = Math.round((event.loaded / event.total) * 100);
+                progressBar.style.width = percent + '%';
+                progressBar.textContent = percent + '%';
+            }
+        };
+        xhr.onload = function () {
+            let data = {};
+            try { data = JSON.parse(xhr.responseText); } catch (error) { data = {}; }
+            if (xhr.status >= 200 && xhr.status < 300 && data.status === 'success') {
+                document.getElementById('success-msg').textContent = data.message || 'Database berhasil diperbarui.';
+                document.getElementById('success-msg').style.display = 'block';
+                document.getElementById('error-msg').style.display = 'none';
+                window.showAppToast(data.message || 'Database berhasil diperbarui.', 'success');
+                setTimeout(() => window.location.reload(), 1600);
+            } else {
+                document.getElementById('error-text').textContent = data.message || data.error || 'Terjadi kesalahan saat mengimpor file.';
+                document.getElementById('error-msg').style.display = 'block';
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = '<i class="bi bi-cloud-upload"></i> Mulai Unggah File';
+            }
+        };
+        xhr.onerror = function () {
+            document.getElementById('error-text').textContent = 'Gagal terhubung ke server.';
+            document.getElementById('error-msg').style.display = 'block';
             uploadBtn.disabled = false;
-        }
-    };
-    xhr.onerror = function() {
-        tampilkanNotif('error', 'Gagal menghubungi server.');
-        uploadBtn.disabled = false;
-    };
-    xhr.send(formData);
-});
+            uploadBtn.innerHTML = '<i class="bi bi-cloud-upload"></i> Mulai Unggah File';
+        };
+        xhr.send(formData);
+    });
+})();
 </script>
 {% endblock %}

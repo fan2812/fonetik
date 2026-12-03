@@ -1,470 +1,124 @@
 {% extends "base.html" %}
-{% load static %}
 
-{% block title %}Penelusuran Merek - Hasil Analisis Fonetik{% endblock %}
-
-{% block brand_title %}
-    {% if user.is_staff %}Admin Panel - {% endif %}Penelusuran Merek
-{% endblock %}
-
-{% block navbar_buttons %}
-    {% if user.is_authenticated %}
-        {% if user.is_staff %}
-        <a href="{% url 'upload_database' %}" class="btn-nav-custom btn-nav-light">
-            <i class="bi bi-cloud-arrow-up-fill"></i> Update DB Merek
-        </a>
-        <a href="{% url 'database_log' %}?from=merek" class="btn-nav-custom btn-nav-light">
-            <i class="bi bi-journal-text"></i> Log Database
-        </a>
-        {% endif %}
-        <form action="{% url 'logout' %}" method="post" class="d-inline m-0 p-0">
-            {% csrf_token %}
-            <button type="submit" class="btn-nav-custom btn-nav-danger">
-                <i class="bi bi-box-arrow-right"></i> Logout
-            </button>
-        </form>
-    {% else %}
-        <a href="{% url 'login' %}" class="btn-nav-custom btn-nav-white">
-            <i class="bi bi-box-arrow-in-right"></i> Login Admin
-        </a>
-    {% endif %}
-{% endblock %}
-
-{% block extra_style %}
-<style>
-    /* Search Box Section */
-    .search-card-hero {
-        background: #ffffff;
-        border-radius: var(--radius-lg);
-        border: 1px solid var(--border-subtle);
-        padding: 22px 26px;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .search-card-hero::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: var(--djki-gradient);
-    }
-
-    .search-row {
-        display: flex;
-        gap: 12px;
-        align-items: center;
-    }
-
-    .search-container {
-        position: relative;
-        display: flex;
-        flex-grow: 1;
-        align-items: center;
-    }
-
-    .search-icon-left {
-        position: absolute;
-        left: 18px;
-        color: #94a3b8;
-        font-size: 1.15rem;
-        pointer-events: none;
-        z-index: 5;
-    }
-
-    .search-input {
-        border-radius: 9px;
-        border: 1.5px solid #cbd5e1;
-        padding: 12px 46px 12px 48px;
-        width: 100%;
-        font-size: 1rem;
-        font-weight: 500;
-        color: #1e293b;
-        background: #ffffff;
-        transition: border-color 0.18s ease;
-        height: 50px;
-    }
-
-    .search-input:focus {
-        outline: none !important;
-        border-color: #243864 !important;
-    }
-
-    .search-input::placeholder {
-        color: #94a3b8;
-        font-weight: 400;
-    }
-
-    .btn-clear {
-        position: absolute;
-        right: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        background: none;
-        border: none;
-        color: #94a3b8;
-        font-size: 1.25rem;
-        cursor: pointer;
-        z-index: 10;
-        display: none;
-        padding: 4px;
-        line-height: 1;
-        border-radius: 50%;
-        transition: color 0.15s ease;
-    }
-
-    .btn-clear:hover {
-        color: #ef4444;
-    }
-
-    /* Tombol Cari Merek: Warna yang Enak & Bersih */
-    .btn-search {
-        border-radius: 9px;
-        background-color: #243864;
-        color: #ffffff;
-        padding: 0 28px;
-        font-weight: 600;
-        font-size: 0.95rem;
-        border: 1px solid #1a294b;
-        height: 50px;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        transition: background-color 0.18s ease, border-color 0.18s ease;
-        cursor: pointer;
-        white-space: nowrap;
-    }
-
-    .btn-search:hover,
-    .btn-search:active,
-    .btn-search:focus {
-        background-color: #1a294b;
-        border-color: #121d36;
-        color: #ffffff;
-    }
-
-    /* Stats Card Accents */
-    .stats-card-total {
-        border-left: 4px solid #243864;
-    }
-    .stats-card-total .stats-icon-wrap {
-        background-color: #f1f5f9;
-        color: #243864;
-        border-color: #e2e8f0;
-    }
-
-    .stats-card-found {
-        border-left: 4px solid #dc2626;
-    }
-    .stats-card-found .stats-icon-wrap {
-        background-color: #fef2f2;
-        color: #dc2626;
-        border-color: #fecaca;
-    }
-    .stats-card-found .stats-value {
-        color: #dc2626;
-    }
-
-    /* Results Table */
-    .table-container {
-        background: #ffffff;
-        border-radius: var(--radius-lg);
-        overflow: hidden;
-        border: 1px solid var(--border-subtle);
-    }
-
-    .table thead tr {
-        background: linear-gradient(135deg, #FECD08 0%, #FFCD02 28%, #c9a200 45%, #2A3B68 75%, #1e2c52 100%);
-        border: none;
-    }
-
-    .table thead th {
-        background-color: transparent !important;
-        color: #ffffff;
-        border: none;
-        padding: 15px 20px;
-        font-size: 0.86rem;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-    }
-
-    #sortScoreHeader {
-        cursor: pointer;
-        user-select: none;
-        transition: color 0.18s ease;
-    }
-
-    #sortScoreHeader:hover {
-        color: #ffffff !important;
-        text-decoration: underline;
-    }
-
-    .table tbody tr {
-        transition: background-color 0.15s ease;
-    }
-
-    .table tbody tr:hover {
-        background-color: #f8fafc;
-    }
-
-    .table tbody td {
-        padding: 15px 20px;
-        vertical-align: middle;
-        border-color: #f1f5f9;
-    }
-
-    .row-high {
-        background-color: #fff8f8 !important;
-    }
-
-    .row-high:hover {
-        background-color: #fee2e2 !important;
-    }
-
-    .row-mid {
-        background-color: #fffdf5 !important;
-    }
-
-    .row-mid:hover {
-        background-color: #fef3c7 !important;
-    }
-
-    /* Score Badges */
-    .score-badge {
-        padding: 5px 14px;
-        border-radius: 50px;
-        font-weight: 700;
-        font-size: 0.86rem;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 80px;
-    }
-
-    .high-match {
-        background-color: #fee2e2;
-        color: #b91c1c;
-        border: 1px solid #fca5a5;
-    }
-
-    .mid-match {
-        background-color: #fef3c7;
-        color: #b45309;
-        border: 1px solid #fde68a;
-    }
-
-    .low-match {
-        background-color: #e0f2fe;
-        color: #0369a1;
-        border: 1px solid #bae6fd;
-    }
-
-    .info-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: #f1f5f9;
-        border: 1px solid #e2e8f0;
-        color: #475569;
-        padding: 7px 16px;
-        border-radius: 50px;
-        font-size: 0.84rem;
-        font-weight: 500;
-    }
-
-    .badge-merek-text {
-        font-size: 0.95rem;
-        font-weight: 700;
-        letter-spacing: 0.3px;
-    }
-</style>
-{% endblock %}
+{% block title %}Penelusuran Merek | DJKI{% endblock %}
+{% block page_eyebrow %}PENCARIAN FONETIK{% endblock %}
+{% block page_title %}Penelusuran Merek{% endblock %}
+{% block page_subtitle %}Periksa kemiripan bunyi nama merek terhadap basis data merek DJKI.{% endblock %}
+{% block nav_search_active %}active{% endblock %}
 
 {% block content %}
-
-{% if messages %}
-<div class="container mt-3">
-    {% for message in messages %}
-    <div class="alert alert-{{ message.tags }} alert-dismissible fade show modern-card" role="alert">
-        <i class="bi bi-info-circle me-2"></i>{{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-    {% endfor %}
-</div>
-{% endif %}
-
-<div class="container mb-5">
-
-    <!-- TAB BAR: MEREK / LOGO -->
-    <div class="d-flex justify-content-start">
-        <div class="tab-bar">
-            <a href="{% url 'search_view' %}" class="tab-item tab-merek active">
-                <i class="bi bi-soundwave"></i> Penelusuran Merek
-            </a>
-            <a href="{% url 'logo_search' %}" class="tab-item tab-logo">
-                <i class="bi bi-image"></i> Penelusuran Logo
-            </a>
+<section class="panel-card search-panel">
+    <div class="panel-card-header">
+        <div>
+            <h2 class="panel-title"><i class="bi bi-search"></i> Cari Kemiripan Fonetik</h2>
+            <p class="panel-description">Masukkan nama merek yang ingin diperiksa terhadap basis data fonetik DJKI.</p>
         </div>
+        <span class="pill-label"><i class="bi bi-shield-check"></i> Basis Data DJKI</span>
     </div>
-
-    <!-- SEARCH INPUT HERO CARD -->
-    <div class="search-card-hero mb-4">
-        <form method="GET" action="{% url 'search_view' %}" id="searchForm" class="search-row">
-            <div class="search-container">
-                <i class="bi bi-search search-icon-left"></i>
-                <input type="text" name="q" id="searchInput" class="search-input"
-                    placeholder="Ketik nama merek untuk cek kemiripan pelafalan..." value="{{ query }}" autocomplete="off">
-                <button type="button" id="clearBtn" class="btn-clear" tabindex="-1" title="Hapus teks">
-                    <i class="bi bi-x-circle-fill"></i>
-                </button>
-            </div>
-            <button class="btn-search" type="submit" tabindex="-1">
-                <i class="bi bi-search"></i>
-                <span>Cari Merek</span>
+    <form method="GET" action="{% url 'search_view' %}" class="search-form">
+        <div class="search-input-wrap">
+            <i class="bi bi-search"></i>
+            <input type="text" name="q" id="searchInput" class="search-input"
+                   placeholder="Ketik nama merek untuk cek kemiripan pelafalan..."
+                   value="{{ query }}" autocomplete="off" aria-label="Nama merek">
+            <button type="button" id="clearBtn" class="search-clear" aria-label="Hapus pencarian">
+                <i class="bi bi-x-circle-fill"></i>
             </button>
-        </form>
+        </div>
+        <button class="btn-primary-action" type="submit"><i class="bi bi-search"></i> Cari Merek</button>
+    </form>
+</section>
+
+<div class="stats-grid">
+    <article class="stat-card">
+        <div class="stat-icon"><i class="bi bi-database-check"></i></div>
+        <div class="stat-copy">
+            <span class="stat-label">Total Merek Terdaftar</span>
+            <strong class="stat-value">{{ total_database|default:0 }}</strong>
+            <span class="stat-footnote">Data pada basis data penelusuran</span>
+        </div>
+    </article>
+    <article class="stat-card stat-danger">
+        <div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
+        <div class="stat-copy">
+            <span class="stat-label">Kemiripan Ditemukan</span>
+            <strong class="stat-value">{{ results|length }}</strong>
+            <span class="stat-footnote">Kandidat berdasarkan skor fonetik</span>
+        </div>
+    </article>
+</div>
+
+<section class="panel-card table-panel">
+    <div class="table-panel-header">
+        <div>
+            <h2 class="table-panel-title"><i class="bi bi-list-check me-1"></i> Hasil Penelusuran</h2>
+            <p class="table-panel-subtitle">
+                {% if query %}Menampilkan {{ results|length }} kandidat mirip untuk “{{ query }}”.{% else %}Hasil pencarian kemiripan fonetik akan ditampilkan di area ini.{% endif %}
+            </p>
+        </div>
+        {% if query %}<span class="pill-label"><i class="bi bi-check2-circle"></i> {{ results|length }} hasil</span>{% endif %}
     </div>
 
-    <!-- STATS CARDS -->
-    <div class="row g-3 mb-4">
-        <div class="col-sm-6">
-            <div class="stats-card-modern stats-card-total">
-                <div class="stats-icon-wrap">
-                    <i class="bi bi-database-check"></i>
-                </div>
-                <div class="stats-info">
-                    <span class="stats-label">Total Merek Terdaftar</span>
-                    <span class="stats-value">{{ total_database|default:0 }}</span>
-                </div>
-            </div>
-        </div>
-        <div class="col-sm-6">
-            <div class="stats-card-modern stats-card-found">
-                <div class="stats-icon-wrap">
-                    <i class="bi bi-exclamation-triangle-fill"></i>
-                </div>
-                <div class="stats-info">
-                    <span class="stats-label">Kemiripan Ditemukan</span>
-                    <span class="stats-value">{{ results|length }}</span>
-                </div>
-            </div>
-        </div>
+    {% if results %}
+    <div class="table-responsive">
+        <table class="app-table">
+            <thead>
+                <tr>
+                    <th style="width:64px;" class="text-center">#</th>
+                    <th style="width:32%;">MEREK INPUT</th>
+                    <th style="width:36%;">MEREK TERDAFTAR</th>
+                    <th class="text-center" style="width:26%;">SKOR KEMIRIPAN</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in results %}
+                <tr class="{% if item.similarity >= 90 %}row-high{% elif item.similarity >= 80 %}row-mid{% endif %}">
+                    <td class="text-center"><span class="table-rank">{{ forloop.counter }}</span></td>
+                    <td><span class="table-brand-name">{{ item.merek_input|upper }}</span></td>
+                    <td><span class="table-brand-name">{{ item.merek_db|upper }}</span></td>
+                    <td class="text-center">
+                        <div class="sim-progress-wrap">
+                            <div class="sim-progress-track d-none d-sm-block">
+                                <div class="sim-progress-fill {% if item.similarity >= 90 %}high{% elif item.similarity >= 80 %}mid{% else %}low{% endif %}"
+                                     style="width: {{ item.similarity }}%;"></div>
+                            </div>
+                            <span class="score-badge {% if item.similarity >= 90 %}score-high{% elif item.similarity >= 80 %}score-mid{% else %}score-low{% endif %}">
+                                {% if item.similarity >= 90 %}<i class="bi bi-exclamation-circle-fill"></i>{% endif %}
+                                {{ item.similarity }}%
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
-
-    {% if query %}
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div class="info-pill">
-            <i class="bi bi-info-circle-fill text-primary"></i>
-            <span>Menampilkan kemiripan pelafalan &ge; 75% untuk <strong>"{{ query }}"</strong> (maks. 50 hasil teratas)</span>
-        </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon"><i class="bi bi-soundwave"></i></div>
+        <strong>{% if query %}Tidak ada kemiripan ditemukan{% else %}Mulai Pencarian Fonetik{% endif %}</strong>
+        <p>{% if query %}Tidak ditemukan kandidat yang memenuhi ambang kemiripan untuk “{{ query }}”.{% else %}Ketik nama merek pada kolom pencarian di atas untuk memulai pemeriksaan pelafalan.{% endif %}</p>
     </div>
     {% endif %}
-
-    <!-- RESULTS TABLE -->
-    <div class="table-container">
-        <div class="table-responsive">
-            <table class="table mb-0 align-middle">
-                <thead>
-                    <tr>
-                        <th style="width:38%;" class="ps-4">Merek Input</th>
-                        <th style="width:38%;" class="ps-4">Merek Terdaftar</th>
-                        <th style="width:24%;" class="text-center" id="sortScoreHeader" title="Klik untuk mengurutkan nilai kemiripan">
-                            Skor Kemiripan <i class="bi bi-arrow-down-up ms-1" style="font-size:0.8rem;"></i>
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in results %}
-                    <tr class="{% if item.similarity >= 90 %}row-high{% elif item.similarity >= 80 %}row-mid{% endif %}">
-                        <td class="ps-4">
-                            <span class="badge-merek-text text-dark">{{ item.merek_input|upper }}</span>
-                        </td>
-                        <td class="ps-4">
-                            <span class="badge-merek-text text-dark">{{ item.merek_db|upper }}</span>
-                        </td>
-                        <td class="text-center">
-                            <div class="score-badge {% if item.similarity >= 90 %}high-match{% else %}mid-match{% endif %}">
-                                <i class="bi {% if item.similarity >= 90 %}bi-exclamation-circle-fill{% else %}bi-info-circle-fill{% endif %} me-1" style="font-size:0.8rem;"></i>
-                                {{ item.similarity }}%
-                            </div>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="3" class="text-center py-5">
-                            <div class="py-4 text-muted">
-                                <div style="width:64px; height:64px; border-radius:50%; background:#f1f5f9; display:flex; align-items:center; justify-content:center; margin:0 auto 14px; font-size:28px; color:#94a3b8; border:1px solid #e2e8f0;">
-                                    {% if query %}
-                                    <i class="bi bi-check2-circle text-success"></i>
-                                    {% else %}
-                                    <i class="bi bi-soundwave text-primary"></i>
-                                    {% endif %}
-                                </div>
-                                {% if query %}
-                                    <h6 class="fw-bold text-dark mb-1">Tidak Ada Kemiripan Ditemukan</h6>
-                                    <p class="small text-muted mb-0">Tidak ada merek terdaftar dengan pelafalan mendekati "<strong>{{ query }}</strong>" (&ge; 75%).</p>
-                                {% else %}
-                                    <h6 class="fw-bold text-dark mb-1">Mulai Pencarian Fonetik</h6>
-                                    <p class="small text-muted mb-0">Ketik nama merek pada kolom di atas untuk memeriksa tingkat kemiripan bunyi dengan basis data DJKI.</p>
-                                {% endif %}
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
+</section>
 {% endblock %}
 
 {% block extra_script %}
 <script>
+(function () {
     const searchInput = document.getElementById('searchInput');
-    const clearBtn    = document.getElementById('clearBtn');
-    const searchForm  = document.getElementById('searchForm');
-
-    function toggleClearBtn() {
-        clearBtn.style.display = searchInput.value.length > 0 ? 'block' : 'none';
+    const clearBtn = document.getElementById('clearBtn');
+    if (!searchInput || !clearBtn) return;
+    function updateClearButton() {
+        clearBtn.style.display = searchInput.value.length ? 'block' : 'none';
     }
-    searchInput.addEventListener('input', toggleClearBtn);
-    window.addEventListener('load', toggleClearBtn);
-
+    searchInput.addEventListener('input', updateClearButton);
     clearBtn.addEventListener('click', function () {
         searchInput.value = '';
-        toggleClearBtn();
+        updateClearButton();
         searchInput.focus();
     });
-
-    searchInput.addEventListener('keydown', function(e) {
-        if (e.key === 'Tab') {
-            e.preventDefault();
-        }
-    });
-
-    searchForm.addEventListener('submit', function() {
-        const btn = this.querySelector('.btn-search');
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span><span>Mencari...</span>';
-    });
-
-    let sortAsc = false;
-    const sortHeader = document.getElementById('sortScoreHeader');
-    if (sortHeader) {
-        sortHeader.addEventListener('click', function() {
-            const tbody = document.querySelector('.table-container tbody');
-            const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => r.querySelector('.score-badge'));
-            sortAsc = !sortAsc;
-            rows.sort((a, b) => {
-                const scoreA = parseFloat(a.querySelector('.score-badge').textContent);
-                const scoreB = parseFloat(b.querySelector('.score-badge').textContent);
-                return sortAsc ? scoreA - scoreB : scoreB - scoreA;
-            });
-            rows.forEach(row => tbody.appendChild(row));
-        });
-    }
+    updateClearButton();
+})();
 </script>
 {% endblock %}

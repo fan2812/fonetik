@@ -1,347 +1,48 @@
-{% extends "admin/login.html" %}
-{% load i18n static %}
+{% extends "base.html" %}
 
-{% block title %}Login Admin - Penelusuran Merek{% endblock %}
-
-{% block extrastyle %}
-{{ block.super }}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-<style>
-    :root {
-        --djki-yellow: #FECD08;
-        --djki-yellow-hover: #FFD426;
-        --djki-blue: #2A3B68;
-        --djki-blue-dark: #1e2c52;
-        --djki-gradient: linear-gradient(135deg, #FECD08 0%, #FECD08 18%, #c9a200 38%, #2A3B68 70%, #1e2c52 100%);
-    }
-
-    * {
-        box-sizing: border-box;
-        box-shadow: none !important;
-        text-shadow: none !important;
-    }
-
-    body {
-        font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-        background-color: #f8fafc !important;
-        margin: 0;
-        padding-top: 96px !important;
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-        -webkit-font-smoothing: antialiased;
-    }
-
-    #header, .header { display: none !important; }
-
-    /* Navbar */
-    .navbar-custom {
-        background: var(--djki-gradient);
-        border-bottom: 2px solid rgba(254, 205, 8, 0.4);
-        z-index: 10000;
-        padding: 10px 0;
-        min-height: 94px;
-    }
-
-    .brand-lockup {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        height: 54px;
-        padding: 5px 14px 5px 8px;
-        background-color: #ffffff;
-        border-radius: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.8);
-        flex-shrink: 0;
-    }
-
-    .brand-lockup img {
-        height: 42px !important;
-        width: auto !important;
-        object-fit: contain;
-        display: block;
-    }
-
-    .brand-divider {
-        height: 26px;
-        width: 2px;
-        flex-shrink: 0;
-        background-color: #e2e8f0;
-    }
-
-    .brand-app {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        text-align: left;
-        line-height: 1.15;
-        padding-right: 4px;
-    }
-
-    .brand-app-title {
-        font-size: 11.5px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.6px;
-        white-space: nowrap;
-        color: var(--djki-blue);
-    }
-
-    .brand-app-sub {
-        font-size: 9.5px;
-        font-weight: 600;
-        white-space: nowrap;
-        color: #64748b;
-    }
-
-    .brand-text {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: #ffffff;
-        letter-spacing: -0.3px;
-        line-height: 1.2;
-    }
-
-    .header-meta-pill {
-        background: rgba(255, 255, 255, 0.16);
-        border: 1px solid rgba(255, 255, 255, 0.28);
-        border-radius: 50px;
-        padding: 4px 14px;
-        color: #ffffff;
-        font-size: 0.82rem;
-        font-weight: 600;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    /* Container for login card */
-    #container {
-        background: transparent !important;
-        border: none !important;
-        width: 100% !important;
-        margin: auto !important;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 20px;
-    }
-
-    .login #content {
-        background: #ffffff !important;
-        padding: 0 !important;
-        border-radius: 14px !important;
-        width: 430px !important;
-        min-width: 430px !important;
-        max-width: 430px !important;
-        overflow: hidden;
-        border: 1px solid #cbd5e1 !important;
-    }
-
-    @media (max-width: 500px) {
-        .login #content {
-            width: 100% !important;
-            min-width: unset !important;
-            max-width: 100% !important;
-        }
-    }
-
-    .login-top-banner {
-        background: var(--djki-gradient);
-        color: #ffffff;
-        text-align: center;
-        padding: 24px 20px 20px;
-        position: relative;
-    }
-
-    .login-top-banner-icon {
-        width: 46px;
-        height: 46px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.2);
-        border: 1px solid rgba(255, 255, 255, 0.35);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto 10px;
-        font-size: 20px;
-        color: #ffffff;
-    }
-
-    .login-top-banner h4 {
-        font-weight: 800;
-        font-size: 1.15rem;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-        margin: 0;
-    }
-
-    .login-top-banner p {
-        font-size: 0.82rem;
-        margin: 4px 0 0 0;
-        opacity: 0.95;
-    }
-
-    #content-main {
-        padding: 30px 28px !important;
-        margin: 0 !important;
-    }
-
-    .form-row {
-        border: none !important;
-        padding: 0 0 16px 0 !important;
-    }
-
-    .form-row label {
-        font-weight: 700 !important;
-        color: #243864 !important;
-        margin-bottom: 6px !important;
-        display: block !important;
-        font-size: 0.88rem !important;
-    }
-
-    input[type="text"], input[type="password"] {
-        border-radius: 8px !important;
-        padding: 12px 14px !important;
-        border: 1.5px solid #cbd5e1 !important;
-        width: 100% !important;
-        font-size: 0.95rem !important;
-        box-sizing: border-box !important;
-        transition: border-color 0.18s ease !important;
-    }
-
-    input[type="text"]:focus, input[type="password"]:focus {
-        outline: none !important;
-        border-color: #243864 !important;
-    }
-
-    .submit-row {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 10px !important;
-        padding: 0 !important;
-        margin: 10px 0 0 0 !important;
-        background: none !important;
-        border: none !important;
-    }
-
-    .submit-row input[type="submit"], .btn-guest-shared {
-        width: 100% !important;
-        height: 46px !important;
-        border-radius: 8px !important;
-        font-weight: 700 !important;
-        font-size: 0.88rem !important;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        display: flex !important;
-        align-items: center;
-        justify-content: center;
-        margin: 0 !important;
-        transition: background-color 0.18s ease !important;
-        cursor: pointer;
-    }
-
-    /* Tombol Login - Warna Navy Nyaman */
-    .submit-row input[type="submit"] {
-        background-color: #243864 !important;
-        color: #ffffff !important;
-        border: 1px solid #1a294b !important;
-    }
-
-    .submit-row input[type="submit"]:hover {
-        background-color: #1a294b !important;
-        border-color: #121d36 !important;
-        color: #ffffff !important;
-    }
-
-    /* Tombol Continue as Guest - Netral Bersih */
-    .btn-guest-shared {
-        background-color: #ffffff !important;
-        color: #475569 !important;
-        border: 1.5px solid #cbd5e1 !important;
-        text-decoration: none !important;
-    }
-
-    .btn-guest-shared:hover {
-        background-color: #f1f5f9 !important;
-        color: #1e293b !important;
-        border-color: #94a3b8 !important;
-    }
-</style>
-{% endblock %}
+{% block title %}Login Administrator | DJKI{% endblock %}
+{% block page_eyebrow %}AKSES SISTEM{% endblock %}
+{% block page_title %}Login Administrator{% endblock %}
+{% block page_subtitle %}Masuk ke portal pengelolaan basis data merek DJKI.{% endblock %}
 
 {% block content %}
-<nav class="navbar navbar-dark navbar-custom fixed-top">
-    <div class="container-fluid px-3 px-lg-4 d-flex justify-content-between align-items-center">
-        <div class="d-flex align-items-center gap-3">
-            <div class="brand-lockup">
-                <img src="{% static 'logodjki.webp' %}" alt="Logo DJKI">
-                <div class="brand-divider d-none d-sm-block"></div>
-                <div class="brand-app d-none d-sm-flex">
-                    <span class="brand-app-title">Penelusuran</span>
-                    <span class="brand-app-sub">Fonetik &amp; Logo Merek</span>
-                </div>
-            </div>
-            <span class="brand-text d-none d-md-inline">Penelusuran Fonetik</span>
-        </div>
-        <div class="d-flex flex-column align-items-end gap-2">
-            <div class="d-flex align-items-center gap-2">
-                <div id="liveClock" class="header-meta-pill d-none d-sm-inline-flex">
-                    <i class="bi bi-clock-history text-warning"></i>
-                    <span>Memuat...</span>
-                </div>
-            </div>
-        </div>
-    </div>
-</nav>
+<div class="auth-layout">
+    <section class="auth-intro">
+        <div class="auth-intro-mark"><i class="bi bi-shield-lock-fill"></i></div>
+        <h2>Portal Administrator Penelusuran Merek</h2>
+        <p>Kelola basis data merek dan logo, perbarui koleksi, serta pantau riwayat aktivitas melalui satu ruang kerja yang terintegrasi.</p>
+        <div class="auth-intro-note"><i class="bi bi-shield-check"></i><span>Akses terbatas untuk administrator yang berwenang.</span></div>
+    </section>
 
-<div class="login-top-banner">
-    <div class="login-top-banner-icon">
-        <i class="bi bi-shield-lock-fill"></i>
-    </div>
-    <h4>Login Administrator</h4>
-    <p>Masuk ke portal pengelolaan basis data merek DJKI</p>
+    <section class="auth-card">
+        <h3>Selamat Datang</h3>
+        <p class="auth-subtitle">Masukkan kredensial akun administrator.</p>
+
+        {% if form.non_field_errors %}
+        <div class="auth-error"><i class="bi bi-exclamation-circle me-1"></i>{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% if form.errors and not form.non_field_errors %}
+        <div class="auth-error">Username atau password tidak sesuai. Silakan periksa kembali.</div>
+        {% endif %}
+
+        <form method="post" action="{% url 'login' %}" id="login-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}<div class="auth-error">{{ error }}</div>{% endfor %}
+
+            <label for="{{ form.password.id_for_label }}">Password</label>
+            {{ form.password }}
+            {% for error in form.password.errors %}<div class="auth-error">{{ error }}</div>{% endfor %}
+
+            <button type="submit" class="btn-primary-action auth-submit"><i class="bi bi-box-arrow-in-right"></i> Login</button>
+        </form>
+
+        <div class="auth-links">
+            <a href="{% url 'search_view' %}"><i class="bi bi-arrow-left me-1"></i> Lanjutkan sebagai pengunjung</a>
+        </div>
+    </section>
 </div>
-
-{{ block.super }}
-
-<script>
-    function updateClock() {
-        const now = new Date();
-        const DAYS = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
-        const MONTHS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        const local = new Date(now.toLocaleString('en-US', { timeZone: tz }));
-        const hh = String(local.getHours()).padStart(2,'0');
-        const mm = String(local.getMinutes()).padStart(2,'0');
-        const ss = String(local.getSeconds()).padStart(2,'0');
-        const el = document.getElementById('liveClock');
-        if (el) {
-            el.innerHTML =
-                `<i class="bi bi-clock-history text-warning"></i> ` +
-                `<span>${DAYS[local.getDay()]}, ${String(local.getDate()).padStart(2,'0')} ${MONTHS[local.getMonth()]} ${local.getFullYear()} &bull; ${hh}:${mm}:${ss}</span>`;
-        }
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
-
-    function applyStyleFixes() {
-        const submitRow = document.querySelector('.submit-row');
-        if (submitRow && !document.getElementById('guest-btn-final')) {
-            const guestBtn = document.createElement('a');
-            guestBtn.id = 'guest-btn-final';
-            guestBtn.href = "{% url 'search_view' %}";
-            guestBtn.className = 'btn-guest-shared';
-            guestBtn.innerHTML = '<i class="bi bi-arrow-left me-2"></i> Lanjutkan Sebagai Pengunjung';
-            submitRow.appendChild(guestBtn);
-        }
-    }
-    document.addEventListener('DOMContentLoaded', applyStyleFixes);
-    new MutationObserver(applyStyleFixes).observe(document.body, { childList: true, subtree: true });
-</script>
 {% endblock %}
