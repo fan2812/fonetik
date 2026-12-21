@@ -56,6 +56,14 @@ def is_admin(user):
 # HELPER FUNCTIONS
 # ================================================================
 
+def _format_similarity_percent(value):
+    """Format skor kemiripan tanpa angka desimal nol yang tidak diperlukan."""
+    try:
+        return f"{float(value):.2f}".rstrip("0").rstrip(".")
+    except (TypeError, ValueError):
+        return str(value)
+
+
 def _is_public_host(hostname):
     """True hanya kalau semua IP dari hostname adalah alamat publik internet."""
     try:
@@ -444,13 +452,17 @@ def upload_database(request):
 # ================================================================
 # 3. LOG DATABASE (admin)
 # ================================================================
+IMAGE_LOG_EXTS = {'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'tif', 'tiff'}
+_UPLOAD_LOGO_NOTE_RE = re.compile(r'^\s*Upload logo:\s*(.+?)\s*(?:\(|\||$)', re.IGNORECASE)
+
+
 @login_required
 @user_passes_test(is_staff)
 def database_log_view(request):
-    logs         = DatabaseChangeLog.objects.select_related('admin_user').all().order_by('-timestamp')
+    logs         = list(DatabaseChangeLog.objects.select_related('admin_user').order_by('-timestamp'))
     total_brands = DataMerek.objects.count()
     total_logos  = LogoDatabaseEntry.objects.count()
-    total_logs   = logs.count()
+    total_logs   = len(logs)
     from_page    = request.GET.get('from', 'merek')
 
     merek_query      = request.GET.get('mq', '').strip()
@@ -471,6 +483,26 @@ def database_log_view(request):
             merek_tanpa_logo = DataMerek.objects.filter(
                 nama_merek__icontains=merek_query
             ).exclude(nama_merek__in=nama_ada_logo).order_by('-created_at')[:100]
+
+    for log in logs:
+        log.is_image_upload = (log.fileformat or '').lower() in IMAGE_LOG_EXTS
+        log.preview_nama = ''
+        log.preview_url = None
+        log.preview_logo_id = None
+        if log.is_image_upload:
+            m = _UPLOAD_LOGO_NOTE_RE.match(log.notes or '')
+            if m:
+                log.preview_nama = m.group(1).strip().upper()
+    nama_preview = {log.preview_nama for log in logs if log.preview_nama}
+    if nama_preview:
+        entri_per_nama = {}
+        for e in LogoDatabaseEntry.objects.filter(nama_merek__in=nama_preview).order_by('-created_at'):
+            entri_per_nama.setdefault(e.nama_merek.upper(), e)
+        for log in logs:
+            e = entri_per_nama.get(log.preview_nama)
+            if e and e.logo_file:
+                log.preview_url = e.logo_file.url
+                log.preview_logo_id = e.id
 
     context = {
         'logs':             logs,
@@ -494,6 +526,7 @@ def merek_delete_view(request, merek_id):
         merek = DataMerek.objects.get(id=merek_id)
         nama = merek.nama_merek
         rows_before = DataMerek.objects.count()
+        matching_logos = list(LogoDatabaseEntry.objects.filter(nama_merek__iexact=nama))
 
         _models._disable_signals = True
         try:
@@ -501,7 +534,21 @@ def merek_delete_view(request, merek_id):
         finally:
             _models._disable_signals = False
 
+        deleted_logos = len(matching_logos)
+        if deleted_logos > 0:
+            for entry in matching_logos:
+                if entry.logo_file:
+                    default_storage.delete(entry.logo_file.name)
+            LogoDatabaseEntry.objects.filter(nama_merek__iexact=nama).delete()
+
         rows_after = DataMerek.objects.count()
+
+        if deleted_logos > 0:
+            log_notes = f'Hapus manual: {nama} (+ {deleted_logos} logo terkait)'
+            msg = f'Merek "{nama}" beserta {deleted_logos} logo terkait berhasil dihapus.'
+        else:
+            log_notes = f'Hapus manual: {nama}'
+            msg = f'Merek "{nama}" dihapus.'
 
         DatabaseChangeLog.objects.create(
             admin_user  = request.user,
@@ -510,17 +557,18 @@ def merek_delete_view(request, merek_id):
             rows_before = rows_before,
             rows_after  = rows_after,
             status      = 'deleted',
-            notes       = f'Hapus manual: {nama}',
+            notes       = log_notes,
         )
 
         cache.clear()
 
         now = timezone.localtime()
         return JsonResponse({
-            'status': 'ok', 'message': f'Merek "{nama}" dihapus.',
+            'status': 'ok', 'message': msg,
             'log_time': now.strftime('%d %b %Y'), 'log_time_detail': now.strftime('%H:%M:%S'),
             'log_admin': request.user.username, 'log_filename': 'Manual Delete',
-            'log_notes': f'Hapus manual: {nama}', 'log_status': 'deleted',
+            'log_notes': log_notes, 'log_status': 'deleted',
+            'deleted_logos': deleted_logos,
         })
     except DataMerek.DoesNotExist:
         return JsonResponse({'status': 'error', 'message': 'Merek tidak ditemukan.'}, status=404)
@@ -784,7 +832,7 @@ def logo_upload_view(request):
             duplikat_ketat = [d for d in kemungkinan_duplikat if d['similarity'] >= DUPLICATE_LOGO_THRESHOLD * 100]
 
             if duplikat_ketat:
-                daftar_mirip = ', '.join(f"{d['nama_merek']} ({d['similarity']}%)" for d in duplikat_ketat)
+                daftar_mirip = ', '.join(f"{d['nama_merek']} ({_format_similarity_percent(d['similarity'])}%)" for d in duplikat_ketat)
                 return JsonResponse({
                     'status': 'error',
                     'message': f'Logo ini sangat mirip dengan logo yang sudah terdaftar: {daftar_mirip}. '
@@ -924,7 +972,7 @@ def logo_edit_view(request, logo_id):
             ]
 
             if duplikat_ketat:
-                daftar_mirip = ', '.join(f"{d['nama_merek']} ({d['similarity']}%)" for d in duplikat_ketat)
+                daftar_mirip = ', '.join(f"{d['nama_merek']} ({_format_similarity_percent(d['similarity'])}%)" for d in duplikat_ketat)
                 return _tolak_edit_logo(
                     request, nama_lama,
                     f'Gambar ini sangat mirip dengan logo merek lain: {daftar_mirip}. Perubahan ditolak.'
